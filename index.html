@@ -48,6 +48,26 @@
   #status{margin-top:12px;font-size:14px;color:#ffe9a8;min-height:20px}
   .help{margin-top:10px;font-size:12.5px;line-height:1.65;color:#cfc8f5}
   #skinPreview{width:74px;height:74px;border-radius:50%;margin:8px auto 0;border:4px solid #fff;box-shadow:inset -12px -14px 22px rgba(0,0,0,.28),inset 10px 12px 18px rgba(255,255,255,.45)}
+  .levelbox{margin-top:12px;background:rgba(255,255,255,.1);border:2px solid rgba(255,209,102,.55);border-radius:14px;padding:9px 12px;text-align:left}
+  .levelbox b{color:#ffd60a;font-size:15px}
+  .xpbar{height:11px;background:rgba(0,0,0,.4);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+  .xpfill{height:100%;width:0%;background:linear-gradient(90deg,#06d6a0,#ffd60a,#ff4d6d);border-radius:99px;transition:width .6s ease}
+  .xptext{font-size:11.5px;color:#ffe9a8;font-weight:700}
+  #spinBtn{width:100%;margin-top:9px;padding:12px;border:2px solid #fff;border-radius:13px;background:linear-gradient(90deg,#7209b7,#f72585,#ffb020);color:#fff;font-size:16px;font-weight:900;cursor:pointer;animation:bounce 1.6s ease-in-out infinite}
+  #spinBtn:disabled{opacity:.5;animation:none;cursor:default}
+  #soundBtn{width:100%;margin-top:9px;padding:10px;border:2px solid rgba(255,255,255,.35);border-radius:13px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:900;cursor:pointer}
+  #spinWrap{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(10,4,32,.85);padding:14px}
+  #spinWrap.show{display:flex}
+  .spincard{text-align:center;background:linear-gradient(160deg,#3b1470,#701c57);border:2px solid #ffd166;border-radius:24px;padding:20px 22px;box-shadow:0 24px 70px rgba(0,0,0,.6);max-width:96%}
+  .spincard h2{margin:0 0 4px;color:#ffd60a;font-size:28px}
+  .wheelbox{position:relative;width:min(300px,78vw);height:min(300px,78vw);margin:16px auto 6px}
+  .pointer{position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:26px solid #ffd60a;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+  #wheel{position:absolute;inset:0;border-radius:50%;border:8px solid #ffd166;box-shadow:0 14px 44px rgba(0,0,0,.55),inset 0 0 0 4px rgba(255,255,255,.65);
+    background:conic-gradient(from -22.5deg,#ff4d6d 0 45deg,#ffb020 45deg 90deg,#06d6a0 90deg 135deg,#4cc9f0 135deg 180deg,#c77dff 180deg 225deg,#ffd60a 225deg 270deg,#f72585 270deg 315deg,#3a86ff 315deg 360deg);
+    transition:transform 4.2s cubic-bezier(.12,.72,.08,1)}
+  #wheel span{position:absolute;left:50%;top:50%;font-weight:900;color:#fff;font-size:15px;text-shadow:0 2px 5px rgba(0,0,0,.65);transform-origin:0 0;white-space:nowrap}
+  .hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffb020 72%);border:4px solid #fff;color:#5b2b00;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px}
+  #spinResult{min-height:26px;font-size:18px;font-weight:900;color:#fff;margin:8px 0}
   @media(max-width:560px){#logo{font-size:42px}.grid{grid-template-columns:1fr}#board{min-width:132px}#board div{font-size:12px}#emotes{bottom:118px}}
 </style>
 </head>
@@ -73,18 +93,26 @@
       <div class="tag">Knock everyone out of the ring. Become the King — now online with friends!</div>
       <label>YOUR NAME</label>
       <input id="name" maxlength="14" value="Player">
+      <div class="levelbox"><b id="levelText">⭐ Level 1</b> <span class="xptext" id="coinText"></span>
+        <div class="xpbar"><div class="xpfill" id="xpFill"></div></div>
+        <div class="xptext" id="xpText">0 XP</div>
+      </div>
+      <button id="spinBtn">🎡 DAILY SPIN — FREE!</button>
+      <button id="soundBtn">🔊 Sound: ON</button>
       <div class="grid">
-        <div><label>GAME MODE</label><select id="mode">
+        <div><label>GAME MODE — 9 MODES</label><select id="mode">
           <option value="classic">Classic</option><option value="teams">Teams</option>
           <option value="turbo">Turbo</option><option value="royale">Battle Royale</option>
           <option value="kinghill">King of the Hill</option><option value="coinrush">Coin Rush</option>
           <option value="infected">Infected</option><option value="boss">Boss Fight</option>
+          <option value="sumo">Sumo Ring (3 lives)</option>
         </select></div>
-        <div><label>MAP</label><select id="map">
+        <div><label>MAP — 9 MAPS</label><select id="map">
           <option value="jungle">Jungle</option><option value="desert">Desert</option>
           <option value="snow">Snow</option><option value="lava">Lava Land</option>
           <option value="beach">Beach</option><option value="candy">Candy Land</option>
           <option value="city">City</option><option value="rainbow">Rainbow Valley</option>
+          <option value="volcano">Volcano</option>
         </select></div>
         <div><label>CHARACTER</label><select id="char">
           <option value="ball">Ball Hero</option><option value="sher">Lion King</option>
@@ -124,6 +152,22 @@
       The server runs the game, so nobody can cheat their speed, mass or coins.<br><a href="/privacy" style="color:#ffd166">Privacy Policy</a></div>
     </div>
   </div>
+  <div id="spinWrap">
+    <div class="spincard">
+      <h2>🎡 DAILY SPIN</h2>
+      <div style="color:#ffe9a8;font-weight:700;font-size:13px">One free spin every day — coins or a free skin!</div>
+      <div class="wheelbox">
+        <div class="pointer"></div>
+        <div id="wheel"></div>
+        <div class="hub">TAKKAR</div>
+      </div>
+      <div id="spinResult">Good luck, King!</div>
+      <div class="row">
+        <button class="bigbtn" id="spinGo" style="background:linear-gradient(90deg,#ffb020,#ff4d6d)">SPIN!</button>
+        <button class="bigbtn" id="spinClose" style="background:rgba(255,255,255,.18)">Close</button>
+      </div>
+    </div>
+  </div>
 </div>
 <script>
 'use strict';
@@ -135,7 +179,8 @@ const PATTERNS = ['dots','stripes','stars','checker','rings'];
 const THEMES = { jungle:['#8fce5a','#5da244','#2f6b35'], desert:['#f2d492','#dfb96e','#b98a45'],
   snow:['#ffffff','#dceef7','#a9c6d8'], lava:['#6b4a3a','#4a322b','#2b1d1a'],
   beach:['#ffe8a3','#f7cf7d','#219ebc'], candy:['#ffd6f2','#ffb3e2','#c77dff'],
-  city:['#cfd8dc','#9fb3c8','#455a64'], rainbow:['#b8f7c1','#8be0ff','#8338ec'] };
+  city:['#cfd8dc','#9fb3c8','#455a64'], rainbow:['#b8f7c1','#8be0ff','#8338ec'],
+  volcano:['#5a3a32','#33211d','#1c100e'] };
 const ORB_COLORS = ['#ffd166','#ffffff','#ff8fa3','#ffe45e','#caffbf','#9bf6ff'];
 function skinColors(id){ return PALETTES[((id % 20) + 20) % 20]; }
 function updateSkinPreview(){
@@ -151,9 +196,151 @@ function resize(){
 }
 addEventListener('resize', resize); resize();
 
+// ---------- Audio, save, level, daily spin (v1.1, cosmetic/local only) ----------
+let audioCtx = null, soundOn = true, musicStep = 0, musicTimer = null;
+let coins = 600, xp = 0, lastSpinDay = '', spinRotation = 0, spinning = false;
+const SAVE_KEY = 'takkar_save_v1';
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+function loadSave(){
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (!d || typeof d !== 'object') return;
+    if (isFinite(d.coins)) coins = Math.max(0, Math.min(999999, Math.floor(d.coins)));
+    if (isFinite(d.xp) && d.xp >= 0) xp = Math.floor(d.xp);
+    if (typeof d.soundOn === 'boolean') soundOn = d.soundOn;
+    if (typeof d.lastSpin === 'string') lastSpinDay = d.lastSpin;
+    if (isFinite(d.skin)) { $('skin').value = Math.max(1, Math.min(100, Math.floor(d.skin) + 1)); updateSkinPreview(); }
+  } catch(e){}
+}
+function saveGame(){
+  try {
+    let prev = {};
+    try { prev = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') || {}; } catch(e){}
+    prev.coins = coins; prev.xp = xp; prev.soundOn = soundOn; prev.lastSpin = lastSpinDay;
+    prev.skin = Number($('skin').value) - 1;
+    localStorage.setItem(SAVE_KEY, JSON.stringify(prev));
+  } catch(e){}
+}
+const levelOf = x => Math.floor(Math.sqrt(Math.max(0, x) / 100)) + 1;
+const xpForLevel = l => 100 * (l - 1) * (l - 1);
+function updateLevelUI(){
+  const lv = levelOf(xp), cur = xp - xpForLevel(lv), need = xpForLevel(lv + 1) - xpForLevel(lv);
+  $('levelText').textContent = '⭐ Level ' + lv;
+  $('xpFill').style.width = Math.max(0, Math.min(100, cur / need * 100)) + '%';
+  $('xpText').textContent = cur + ' / ' + need + ' XP to Level ' + (lv + 1) + '  ·  Total ' + xp + ' XP';
+  $('coinText').textContent = '· 🪙 ' + coins + ' coins';
+  const done = lastSpinDay === todayStr();
+  $('spinBtn').disabled = done;
+  $('spinBtn').textContent = done ? '🎡 Daily Spin — come back tomorrow!' : '🎡 DAILY SPIN — FREE!';
+  $('soundBtn').textContent = soundOn ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+}
+function addXP(n){
+  if (!n || n <= 0) return;
+  const before = levelOf(xp); xp += Math.round(n); const after = levelOf(xp);
+  if (after > before) {
+    announce('⭐ LEVEL UP! Level ' + after, 2600);
+    sfx('win'); coins += 50 * after;
+  }
+  updateLevelUI(); saveGame();
+}
+function beep(freq, dur, type, vol){
+  if (!audioCtx || !soundOn) return;
+  try {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || .05, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + (dur || .12));
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + (dur || .12));
+  } catch(e){}
+}
+function sfx(name){
+  if (!audioCtx || !soundOn) return;
+  if (name === 'click') beep(660, .06, 'triangle', .04);
+  else if (name === 'dash') beep(330, .1, 'triangle', .04);
+  else if (name === 'fire') beep(620, .1, 'square', .035);
+  else if (name === 'special') beep(880, .2, 'triangle', .055);
+  else if (name === 'hit') beep(160, .14, 'square', .045);
+  else if (name === 'coin') beep(990, .07, 'sine', .025);
+  else if (name === 'kill') { beep(880, .18, 'square', .045); setTimeout(() => beep(1174, .2, 'square', .04), 90); }
+  else if (name === 'death') beep(196, .35, 'sawtooth', .06);
+  else if (name === 'join') { beep(523, .12, 'triangle', .06); setTimeout(() => beep(659, .12, 'triangle', .06), 110); setTimeout(() => beep(784, .18, 'triangle', .065), 220); }
+  else if (name === 'win') { [784, 988, 1319].forEach((f, i) => setTimeout(() => beep(f, .24, 'triangle', .06), i * 140)); }
+}
+const MUSIC_LEAD = [523,587,659,784,659,587,523,587,440,523,587,659,587,523,440,392];
+const MUSIC_BASS = [131,131,175,131,147,147,196,147];
+function startMusic(){
+  if (musicTimer) return;
+  const tick = () => {
+    musicTimer = setTimeout(tick, 235);
+    if (!audioCtx || !soundOn) return;
+    const step = musicStep % 16;
+    beep(MUSIC_LEAD[step], .21, 'triangle', .016);
+    if (step % 2 === 0) beep(MUSIC_BASS[(musicStep >> 1) % 8], .42, 'sine', .028);
+    musicStep++;
+  };
+  tick();
+}
+function ensureAudio(){
+  if (!audioCtx) { try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } catch(e){} }
+  if (audioCtx && audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch(e){} }
+  if (audioCtx) startMusic();
+}
+addEventListener('pointerdown', ensureAudio);
+addEventListener('keydown', ensureAudio);
+$('soundBtn').onclick = () => { ensureAudio(); soundOn = !soundOn; updateLevelUI(); saveGame(); if (soundOn) sfx('click'); };
+const SPIN_REWARDS = [50, 100, 150, 200, 300, 500, 'SKIN', 100];
+function buildWheel(){
+  const wheel = $('wheel');
+  if (wheel.children.length) return;
+  SPIN_REWARDS.forEach((rw, i) => {
+    const sp = document.createElement('span');
+    sp.textContent = rw === 'SKIN' ? 'FREE SKIN' : rw + ' 🪙';
+    sp.style.transform = 'rotate(' + (i * 45 - 90) + 'deg) translate(58px,-50%) rotate(90deg)';
+    wheel.appendChild(sp);
+  });
+}
+function doSpin(){
+  if (spinning) return;
+  ensureAudio();
+  if (lastSpinDay === todayStr()) { $('spinResult').textContent = 'Already spun today — come back tomorrow!'; return; }
+  spinning = true; $('spinGo').disabled = true;
+  $('spinResult').textContent = 'Spinning… good luck!';
+  const idx = Math.floor(Math.random() * 8), reward = SPIN_REWARDS[idx];
+  const targetMod = ((360 - idx * 45 + (Math.random() * 26 - 13)) % 360 + 360) % 360;
+  const curMod = ((spinRotation % 360) + 360) % 360;
+  spinRotation += 360 * 6 + ((targetMod - curMod) + 360) % 360;
+  $('wheel').style.transform = 'rotate(' + spinRotation + 'deg)';
+  let ticks = 0;
+  const tickFn = () => { if (ticks++ < 22) { beep(880 + ticks * 22, .045, 'square', .02); setTimeout(tickFn, 90 + ticks * 9); } };
+  tickFn();
+  setTimeout(() => {
+    spinning = false; $('spinGo').disabled = false; lastSpinDay = todayStr();
+    if (reward === 'SKIN') {
+      const won = Math.floor(Math.random() * 100);
+      $('skin').value = won + 1; updateSkinPreview();
+      $('spinResult').textContent = '🎉 FREE SKIN #' + (won + 1) + ' equipped!';
+      announce('FREE SKIN WON!', 2400);
+    } else {
+      coins += reward;
+      $('spinResult').textContent = '🎉 You won ' + reward + ' coins!';
+      announce('+' + reward + ' COINS', 2400);
+    }
+    sfx('win'); updateLevelUI(); saveGame();
+  }, 4350);
+}
+$('spinBtn').onclick = () => {
+  ensureAudio(); sfx('click'); buildWheel(); updateLevelUI();
+  $('spinWrap').classList.add('show');
+  $('spinResult').textContent = lastSpinDay === todayStr() ? 'Already spun today — come back tomorrow!' : 'Good luck, King!';
+};
+$('spinGo').onclick = doSpin;
+$('spinClose').onclick = () => $('spinWrap').classList.remove('show');
+loadSave(); buildWheel(); updateLevelUI();
+
 // ---------- Networking ----------
 let ws = null, myId = null, state = null, prevState = null, stateAt = 0, prevStateAt = 0;
-let partyCode = '', particles = [], shockwaves = [];
+let partyCode = '', particles = [], shockwaves = [], lastCoinSfx = 0, lastPlayXP = performance.now();
 function serverUrl(){
   if (location.protocol === 'http:' || location.protocol === 'https:')
     return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
@@ -178,14 +365,33 @@ function connect(action, code){
       for (const id of ['dashBtn','fireBtn','specialBtn']) $(id).style.display = 'block';
       $('emotes').style.display = 'flex';
       announce('PARTY ' + partyCode, 2200);
+      sfx('join');
     } else if (msg.type === 'state') {
       prevState = state; prevStateAt = stateAt;
       state = msg; stateAt = performance.now();
       for (const ev2 of msg.events || []) {
-        if (ev2.t === 'ko') burst(ev2.x, ev2.y, '#ffd60a', 26);
-        if (ev2.t === 'hit') burst(ev2.x, ev2.y, '#ffffff', 8);
+        if (ev2.t === 'ko') {
+          burst(ev2.x, ev2.y, '#ffd60a', 26);
+          if (ev2.victimId === myId) sfx('death');
+          else if (ev2.killerId === myId) { sfx('kill'); coins += 10; addXP(25); }
+        }
+        if (ev2.t === 'hit') { burst(ev2.x, ev2.y, '#ffffff', 8); if (ev2.victimId === myId) sfx('hit'); }
         if (ev2.t === 'shock') shockwaves.push({ x:ev2.x, y:ev2.y, r:20, max:ev2.r, life:.55 });
-        if (ev2.t === 'announce') announce(ev2.text, 3200);
+        if (ev2.t === 'announce') {
+          announce(ev2.text, 3200);
+          const meNow = msg.entities.find(e => e.id === myId);
+          if (meNow && ev2.text.indexOf(meNow.name) === 0) { sfx('win'); coins += 60; addXP(100); }
+          else sfx('join');
+        }
+      }
+      // Coin/orb pickup sound + survival XP, tracked from my own state
+      const meState = msg.entities.find(e => e.id === myId);
+      if (meState && prevState) {
+        const mePrev = prevState.entities.find(e => e.id === myId);
+        if (mePrev && meState.matchCoins > mePrev.matchCoins && performance.now() - lastCoinSfx > 180) {
+          lastCoinSfx = performance.now(); sfx('coin');
+        }
+        if (meState.alive && performance.now() - lastPlayXP > 30000) { lastPlayXP = performance.now(); addXP(10); }
       }
       updateHud();
     } else if (msg.type === 'error') {
@@ -203,9 +409,9 @@ function connect(action, code){
   };
   ws.onerror = () => { status.textContent = 'Connection error. Is the server running? (node server.js)'; };
 }
-$('createBtn').onclick = () => connect('create');
-$('quickBtn').onclick = () => connect('quick');
-$('joinBtn').onclick = () => connect('join', $('code').value.trim().toUpperCase());
+$('createBtn').onclick = () => { ensureAudio(); sfx('click'); connect('create'); };
+$('quickBtn').onclick = () => { ensureAudio(); sfx('click'); connect('quick'); };
+$('joinBtn').onclick = () => { ensureAudio(); sfx('click'); connect('join', $('code').value.trim().toUpperCase()); };
 function announce(text, ms){
   const a = $('announce'); a.textContent = text; a.style.display = 'block';
   clearTimeout(a._t); a._t = setTimeout(() => a.style.display = 'none', ms || 2000);
@@ -219,7 +425,7 @@ canvas.addEventListener('pointerdown', e => {
     pointer.joyId = e.pointerId; pointer.joyOx = e.clientX; pointer.joyOy = e.clientY; pointer.joyDx = pointer.joyDy = 0;
   } else {
     pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true;
-    if (e.pointerType === 'mouse') { if (e.button === 2) queued.fire = true; else queued.dash = true; }
+    if (e.pointerType === 'mouse') { if (e.button === 2) { queued.fire = true; sfx('fire'); } else { queued.dash = true; sfx('dash'); } }
   }
 });
 canvas.addEventListener('pointermove', e => {
@@ -235,18 +441,19 @@ canvas.addEventListener('pointercancel', endPointer);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
   keys[e.key.toLowerCase()] = true;
-  if (e.key === ' ') { e.preventDefault(); queued.dash = true; }
-  if (e.key.toLowerCase() === 'f') queued.fire = true;
-  if (e.key.toLowerCase() === 'q' || e.key.toLowerCase() === 'e') queued.special = true;
+  if (e.key === ' ') { e.preventDefault(); queued.dash = true; sfx('dash'); }
+  if (e.key.toLowerCase() === 'f') { queued.fire = true; sfx('fire'); }
+  if (e.key.toLowerCase() === 'q' || e.key.toLowerCase() === 'e') { queued.special = true; sfx('special'); }
+  if (e.key.toLowerCase() === 'm') { soundOn = !soundOn; updateLevelUI(); saveGame(); }
 });
 addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; pointer.active = false; pointer.joyId = null; });
-$('dashBtn').addEventListener('pointerdown', e => { e.preventDefault(); queued.dash = true; });
-$('fireBtn').addEventListener('pointerdown', e => { e.preventDefault(); queued.fire = true; });
-$('specialBtn').addEventListener('pointerdown', e => { e.preventDefault(); queued.special = true; });
+$('dashBtn').addEventListener('pointerdown', e => { e.preventDefault(); queued.dash = true; sfx('dash'); });
+$('fireBtn').addEventListener('pointerdown', e => { e.preventDefault(); queued.fire = true; sfx('fire'); });
+$('specialBtn').addEventListener('pointerdown', e => { e.preventDefault(); queued.special = true; sfx('special'); });
 $('emotes').addEventListener('click', e => {
   const b = e.target.closest('button');
-  if (b && ws && ws.readyState === 1) ws.send(JSON.stringify({ type:'emote', emote:b.dataset.e }));
+  if (b && ws && ws.readyState === 1) { sfx('click'); ws.send(JSON.stringify({ type:'emote', emote:b.dataset.e })); }
 });
 function inputVector(){
   let dx = 0, dy = 0;
@@ -333,8 +540,10 @@ function updateHud(){
     if (state.mode === 'kinghill') extra += '<br>Hill points: ' + me.hill + '/100';
     if (state.mode === 'coinrush') extra += '<br>Match coins: ' + me.matchCoins;
     if (state.mode === 'infected') extra += '<br>' + (me.infected ? 'YOU ARE A ZOMBIE' : 'Escape the zombies');
+    if (state.mode === 'sumo') extra += '<br>Lives: ' + '♥'.repeat(Math.max(0, me.lives || 0)) +
+      ' · Fighters left: ' + state.entities.filter(e => (e.lives || 0) > 0).length;
     $('stats').innerHTML = 'Party <b>' + partyCode + '</b> · ' + state.humans + ' players online<br>' +
-      'Mass ' + me.mass + ' · Kills ' + me.kills + ' · Coins ' + me.matchCoins +
+      '⭐ Lv ' + levelOf(xp) + ' · Mass ' + me.mass + ' · Kills ' + me.kills + ' · Coins ' + me.matchCoins +
       (me.shield ? ' · SHIELD' : '') + (me.frozen ? ' · FROZEN' : '') + extra;
     $('specialBtn').textContent = me.abilityCd > 0 ? Math.ceil(me.abilityCd) + 's' : 'SPECIAL';
     $('specialBtn').style.opacity = me.abilityCd > 0 ? .55 : 1;
@@ -342,7 +551,8 @@ function updateHud(){
     $('dashBtn').style.opacity = me.dashCd > 0 ? .55 : 1;
   }
   const banner = $('banner');
-  if (state.arenaR < 880) { banner.style.display = 'block'; banner.textContent = 'THE ARENA IS SHRINKING!'; }
+  if (state.arenaR < 880) { banner.style.display = 'block';
+    banner.textContent = state.mode === 'sumo' ? 'SUMO RING IS SHRINKING!' : 'THE ARENA IS SHRINKING!'; }
   else banner.style.display = 'none';
 }
 let qualityTimer = 0;
@@ -383,6 +593,16 @@ function draw(ts){
     ctx.lineDashOffset = -performance.now() / 24; ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = 'rgba(120,70,0,.9)'; ctx.font = '900 20px Arial'; ctx.textAlign = 'center';
     ctx.fillText('KING HILL', sx(0), sy(-185));
+  }
+  for (const lp of s.lavaPatches || []) {
+    const lx = sx(lp.x), ly = sy(lp.y), lr = lp.r * zoom * (1 + Math.sin(performance.now() / 380 + lp.x) * .03);
+    const lg = ctx.createRadialGradient(lx, ly, lr * .1, lx, ly, lr);
+    lg.addColorStop(0, 'rgba(255,190,60,.95)'); lg.addColorStop(.55, 'rgba(255,90,20,.88)'); lg.addColorStop(1, 'rgba(200,40,5,.75)');
+    ctx.beginPath(); ctx.arc(lx, ly, lr, 0, 6.29); ctx.fillStyle = lg; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,220,150,.8)'; ctx.lineWidth = 3; ctx.setLineDash([12, 9]);
+    ctx.lineDashOffset = -performance.now() / 30; ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '900 13px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('🌋 LAVA POOL', lx, ly);
   }
   for (const o of s.orbs) {
     const x = sx(o[0]), y = sy(o[1]);

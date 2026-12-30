@@ -82,6 +82,25 @@
   .tk-specialbtn{right:26px;bottom:126px;background:radial-gradient(circle at 35% 30%,#e0aaff,#7209b7 72%);box-shadow:0 10px 28px rgba(114,9,183,.5);font-size:12px}
   .tk-fps{position:absolute;left:12px;top:132px;z-index:5;background:rgba(0,0,0,.55);color:#80ed99;font-size:12px;font-weight:900;padding:5px 10px;border-radius:99px;pointer-events:none}
   @media(max-width:560px){.tk-actionbtn{width:64px;height:64px}.tk-firebtn{right:104px}.tk-specialbtn{bottom:106px}.tk-fps{top:118px}}
+  .tk-levelbox{margin-top:10px;background:rgba(255,255,255,.1);border:2px solid rgba(255,209,102,.55);border-radius:14px;padding:9px 12px;text-align:left}
+  .tk-levelbox b{color:#ffd60a;font-size:15px}
+  .tk-xpbar{height:11px;background:rgba(0,0,0,.4);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+  .tk-xpfill{height:100%;width:0%;background:linear-gradient(90deg,#06d6a0,#ffd60a,#ff4d6d);border-radius:99px;transition:width .6s ease}
+  .tk-xptext{font-size:11.5px;color:#ffe9a8;font-weight:700}
+  .tk-spinbtn{width:100%;margin-top:9px;padding:12px;border:2px solid #fff;border-radius:13px;background:linear-gradient(90deg,#7209b7,#f72585,#ffb020);color:#fff;font-size:16px;font-weight:900;cursor:pointer;animation:tkPulse 1.6s ease-in-out infinite}
+  .tk-spinbtn:disabled{opacity:.5;animation:none;cursor:default}
+  .tk-spinwrap{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(10,4,32,.82);padding:14px}
+  .tk-spinwrap.show{display:flex}
+  .tk-spincard{text-align:center;background:linear-gradient(160deg,#3b1470,#701c57);border:2px solid #ffd166;border-radius:24px;padding:20px 22px;box-shadow:0 24px 70px rgba(0,0,0,.6);max-width:96%}
+  .tk-spincard h2{margin:0 0 4px;color:#ffd60a;font-size:28px;letter-spacing:.5px}
+  .tk-wheelbox{position:relative;width:min(300px,78vw);height:min(300px,78vw);margin:16px auto 6px}
+  .tk-pointer{position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:26px solid #ffd60a;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+  .tk-wheel{position:absolute;inset:0;border-radius:50%;border:8px solid #ffd166;box-shadow:0 14px 44px rgba(0,0,0,.55),inset 0 0 0 4px rgba(255,255,255,.65);
+    background:conic-gradient(from -22.5deg,#ff4d6d 0 45deg,#ffb020 45deg 90deg,#06d6a0 90deg 135deg,#4cc9f0 135deg 180deg,#c77dff 180deg 225deg,#ffd60a 225deg 270deg,#f72585 270deg 315deg,#3a86ff 315deg 360deg);
+    transition:transform 4.2s cubic-bezier(.12,.72,.08,1)}
+  .tk-wheel span{position:absolute;left:50%;top:50%;font-weight:900;color:#fff;font-size:15px;text-shadow:0 2px 5px rgba(0,0,0,.65);transform-origin:0 0;white-space:nowrap}
+  .tk-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffb020 72%);border:4px solid #fff;color:#5b2b00;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px;text-align:center}
+  .tk-spinresult{min-height:26px;font-size:18px;font-weight:900;color:#fff;margin:8px 0}
   @media(max-width:560px){.tk-wrap{min-height:560px}.tk-logo{font-size:40px}.tk-board{min-width:128px;padding:8px 10px}.tk-board div{font-size:12px}.tk-hud{min-width:140px;padding:8px 10px}.tk-feed{display:none}.tk-announce .big{font-size:34px}.tk-emotes{bottom:118px}}
 </style>
 <div class="tk-wrap" id="tkWrap" lang="en">
@@ -115,6 +134,11 @@
         <div class="tk-left">
           <div class="tk-previewwrap"><canvas id="tkPreview" width="520" height="476"></canvas></div>
           <div class="tk-previewinfo" id="tkPreviewInfo">Ball Hero<small>Classic Takkar style</small></div>
+          <div class="tk-levelbox"><b id="tkLevelText">⭐ Level 1</b> <span class="tk-xptext" id="tkCoinText"></span>
+            <div class="tk-xpbar"><div class="tk-xpfill" id="tkXpFill"></div></div>
+            <div class="tk-xptext" id="tkXpText">0 XP</div>
+          </div>
+          <button type="button" class="tk-spinbtn" id="tkSpinBtn">🎡 DAILY SPIN — FREE!</button>
           <div class="tk-label">YOUR NAME</div>
           <input id="tkName" maxlength="14" value="Boss" aria-label="Your name">
           <div class="tk-row">
@@ -125,9 +149,9 @@
           <div class="tk-help" id="tkHelp">PC: Mouse move · Space/Click DASH · F FIRE · Q SPECIAL<br>Mobile: Joystick + DASH/FIRE/SPECIAL buttons<br>Party Code: <b id="tkParty"></b><br>In real multiplayer, friends will join with this code.</div>
         </div>
         <div class="tk-right">
-          <div class="tk-label">CHOOSE A MAP — 8 MAPS</div>
+          <div class="tk-label">CHOOSE A MAP — 9 MAPS</div>
           <div class="tk-opts" id="tkThemeOpts"></div>
-          <div class="tk-label">GAME MODE — 8 MODES</div>
+          <div class="tk-label">GAME MODE — 9 MODES</div>
           <div class="tk-opts" id="tkModeOpts"></div>
           <div class="tk-label">CHOOSE A CHARACTER — 12 CHARACTERS</div>
           <div class="tk-opts" id="tkCharOpts"></div>
@@ -156,6 +180,22 @@
       </div>
     </div>
   </div>
+  <div class="tk-spinwrap" id="tkSpinWrap">
+    <div class="tk-spincard">
+      <h2>🎡 DAILY SPIN</h2>
+      <div style="color:#ffe9a8;font-weight:700;font-size:13px">One free spin every day — coins or a free skin!</div>
+      <div class="tk-wheelbox">
+        <div class="tk-pointer"></div>
+        <div class="tk-wheel" id="tkWheel"></div>
+        <div class="tk-hub">TAKKAR</div>
+      </div>
+      <div class="tk-spinresult" id="tkSpinResult">Good luck, King!</div>
+      <div class="tk-row">
+        <button type="button" class="tk-smallbtn" id="tkSpinGo" style="background:linear-gradient(90deg,#ffb020,#ff4d6d);font-size:16px">SPIN!</button>
+        <button type="button" class="tk-smallbtn" id="tkSpinClose">Close</button>
+      </div>
+    </div>
+  </div>
 </div>
 <script>
 (function(){
@@ -172,6 +212,7 @@
   var modeTimer=0,skinFilter="all",projectiles=[],beams=[],ENTITIES=[],entitySeq=1;
   var fps=60,frameMs=16.7,quality=2,qualityTimer=0,accumulator=0,slowBotsUntil=-1,matchSession=0,bestSurvival=0,lastEmoteAt=-9;
   var coins=600,bestMass=20,selectedColor="#ff4d6d",audioCtx=null,powerTimer=4,uiTimer=0,soundOn=true,dailyClaimed=false;
+  var xp=0,lastSpinDay="",lastDailyDay="",spinRotation=0,spinning=false,xpPlayTimer=0,musicStep=0,musicTimer=null;
   var themeKey="jungle",modeKey="classic",styleKey="ball",diffKey="normal";
   var revengeName=null,spectateTarget=null,lifeStart=0,annTimer=null;
   var pointer={x:0,y:0,active:false,joyId:null,joyOx:0,joyOy:0,joyDx:0,joyDy:0},keys={};
@@ -233,7 +274,8 @@
     beach:{g1:"#ffe8a3",g2:"#f7cf7d",outside:"#219ebc",patch:"rgba(255,255,255,.2)",border:"#e07a5f",zone:"rgba(64,190,220,.6)",zoneName:"Ocean: slows you down",decor:"palm"},
     candy:{g1:"#ffd6f2",g2:"#ffb3e2",outside:"#c77dff",patch:"rgba(255,255,255,.28)",border:"#ff4d9d",zone:"rgba(255,120,200,.55)",zoneName:"Candy zone: gain mass",decor:"candy"},
     city:{g1:"#cfd8dc",g2:"#9fb3c8",outside:"#455a64",patch:"rgba(255,255,255,.16)",border:"#ffd60a",zone:"rgba(255,214,10,.5)",zoneName:"Boost road: extra speed",decor:"building"},
-    rainbow:{g1:"#b8f7c1",g2:"#8be0ff",outside:"#8338ec",patch:"rgba(255,255,255,.22)",border:"#ff4d6d",zone:"rgba(255,209,102,.6)",zoneName:"Rainbow zone: gain mass",decor:"crystal"}
+    rainbow:{g1:"#b8f7c1",g2:"#8be0ff",outside:"#8338ec",patch:"rgba(255,255,255,.22)",border:"#ff4d6d",zone:"rgba(255,209,102,.6)",zoneName:"Rainbow zone: gain mass",decor:"crystal"},
+    volcano:{g1:"#5a3a32",g2:"#33211d",outside:"#1c100e",patch:"rgba(255,110,30,.16)",border:"#ff5a1f",zone:"rgba(255,70,10,.8)",zoneName:"Lava pools: burn your mass, stay out!",decor:"volcano"}
   };
   var missions=[
     {id:"kills",text:"Get 3 kills",target:3,reward:40,done:false},
@@ -267,11 +309,13 @@
       "<small>"+escapeHtml(selectedChar.desc)+" · "+selectedSkin.rarity+" skin<br>Weapon: "+escapeHtml(selectedWeapon.name)+" · Special: "+escapeHtml(selectedAbility.name)+"</small>";
   }
   [["jungle","Jungle","Pond slows you"],["desert","Desert","Oasis grows you"],["snow","Snow","Slippery ice"],["lava","Lava Land","Lava danger"],
-   ["beach","Beach","Ocean slows you"],["candy","Candy Land","Sweet growth"],["city","City","Boost roads"],["rainbow","Rainbow Valley","Full of color"]
-  ].forEach(function(m){makeOpt("tkThemeOpts",m[1],m[2],m[0],m[0]===themeKey,function(v){themeKey=v;resetWorld(true);});});
+   ["beach","Beach","Ocean slows you"],["candy","Candy Land","Sweet growth"],["city","City","Boost roads"],["rainbow","Rainbow Valley","Full of color"],
+   ["volcano","Volcano","Lava pools burn"]
+  ].forEach(function(m){makeOpt("tkThemeOpts",m[1],m[2],m[0],m[0]===themeKey,function(v){themeKey=v;ensureAudio();beep(660,.06,"triangle",.04);resetWorld(true);});});
   [["classic","Classic","Everyone vs everyone"],["teams","Teams","Red vs Blue"],["turbo","Turbo","Faster dash"],["royale","Battle Royale","Last one alive wins"],
-   ["kinghill","King of the Hill","Hold the center"],["coinrush","Coin Rush","2 minutes of coins"],["infected","Infected","Escape the zombies"],["boss","Boss Fight","Knock out the giant Boss"]
-  ].forEach(function(m){makeOpt("tkModeOpts",m[1],m[2],m[0],m[0]===modeKey,function(v){modeKey=v;});});
+   ["kinghill","King of the Hill","Hold the center"],["coinrush","Coin Rush","2 minutes of coins"],["infected","Infected","Escape the zombies"],["boss","Boss Fight","Knock out the giant Boss"],
+   ["sumo","Sumo Ring","3 lives, shrinking ring"]
+  ].forEach(function(m){makeOpt("tkModeOpts",m[1],m[2],m[0],m[0]===modeKey,function(v){modeKey=v;ensureAudio();beep(660,.06,"triangle",.04);});});
   function renderChars(){
     var box=document.getElementById("tkCharOpts");box.innerHTML="";
     CHARACTERS.forEach(function(c){
@@ -279,12 +323,13 @@
       makeOpt("tkCharOpts",label,c.desc,c.id,c.id===selectedChar.id,function(){
         if(ownedChars[c.id]){selectedChar=c;styleKey=c.style;}
         else if(coins>=c.price){coins-=c.price;ownedChars[c.id]=true;selectedChar=c;styleKey=c.style;
-          showAnnouncement("CHARACTER UNLOCK!",c.name+" is yours now");renderSkins();}
+          showAnnouncement("CHARACTER UNLOCK!",c.name+" is yours now");renderSkins();saveGame();}
         else showAnnouncement("NOT ENOUGH COINS","You need "+c.price+" coins for "+c.name);
         renderChars();updatePreviewInfo();updateUI();
       });
     });
   }
+  loadGame();
   renderChars();updatePreviewInfo();
   WEAPONS.forEach(function(w){makeOpt("tkWeaponOpts",w.name,w.desc,w.id,w.id===selectedWeapon.id,function(v){
     selectedWeapon=WEAPONS.filter(function(x){return x.id===v;})[0]||WEAPONS[0];updatePreviewInfo();});});
@@ -303,9 +348,9 @@
         escapeHtml(sk.name)+'<br><span class="tk-rarity tk-r-'+sk.rarity+'">'+sk.rarity+'</span><br>'+
         (owned[sk.id]?(selectedSkin.id===sk.id?"Selected":"Owned"):sk.p+" coins");
       b.addEventListener("click",function(){
-        if(owned[sk.id]){selectedSkin=sk;selectedColor=sk.c1;if(player){player.skin=sk;player.color=sk.c1;}}
+        if(owned[sk.id]){selectedSkin=sk;selectedColor=sk.c1;if(player){player.skin=sk;player.color=sk.c1;}saveGame();}
         else if(coins>=sk.p){coins-=sk.p;owned[sk.id]=true;selectedSkin=sk;selectedColor=sk.c1;
-          showAnnouncement("SKIN UNLOCK!",sk.name+" · "+sk.rarity);if(player){player.skin=sk;player.color=sk.c1;}}
+          showAnnouncement("SKIN UNLOCK!",sk.name+" · "+sk.rarity);if(player){player.skin=sk;player.color=sk.c1;}saveGame();}
         else showAnnouncement("NOT ENOUGH COINS","You need "+sk.p+" coins for this skin");
         renderSkins();updatePreviewInfo();updateUI();
       });
@@ -319,12 +364,29 @@
   });
   renderSkins();
   document.getElementById("tkDaily").addEventListener("click",function(){
-    if(dailyClaimed)return;dailyClaimed=true;coins+=100;this.disabled=true;this.textContent="Daily Reward Claimed";
-    showAnnouncement("+100 COINS","Daily reward claimed");renderSkins();updateUI();
+    ensureAudio();
+    if(dailyClaimed||lastDailyDay===todayStr())return;
+    dailyClaimed=true;lastDailyDay=todayStr();coins+=100;var dbtn=document.getElementById("tkDaily");dbtn.disabled=true;dbtn.textContent="Daily Reward Claimed";
+    beep(1046,.18,"triangle",.05);
+    showAnnouncement("+100 COINS","Daily reward claimed");renderSkins();updateLevelUI();updateUI();saveGame();
   });
   document.getElementById("tkSound").addEventListener("click",function(){
-    soundOn=!soundOn;this.textContent="Sound: "+(soundOn?"ON":"OFF");
+    ensureAudio();
+    soundOn=!soundOn;document.getElementById("tkSound").textContent="Sound: "+(soundOn?"ON":"OFF");saveGame();
+    if(soundOn)beep(784,.12,"triangle",.05);
   });
+  document.getElementById("tkSpinBtn").addEventListener("click",function(){
+    ensureAudio();beep(740,.09,"triangle",.045);buildWheel();updateLevelUI();
+    document.getElementById("tkSpinWrap").classList.add("show");
+    document.getElementById("tkSpinResult").textContent=
+      lastSpinDay===todayStr()?"Already spun today — come back tomorrow!":"Good luck, King!";
+  });
+  document.getElementById("tkSpinGo").addEventListener("click",doSpin);
+  document.getElementById("tkSpinClose").addEventListener("click",function(){
+    document.getElementById("tkSpinWrap").classList.remove("show");
+  });
+  wrap.addEventListener("pointerdown",function(){ensureAudio();});
+  window.addEventListener("keydown",function(){ensureAudio();});
   emotesEl.addEventListener("click",function(e){
     var b=e.target.closest("button");if(!b||!player||!player.alive)return;
     if(gameTime-lastEmoteAt<0.8)return;lastEmoteAt=gameTime;
@@ -348,6 +410,130 @@
     try{var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||"sine";o.frequency.value=freq;
       g.gain.setValueAtTime(vol||.05,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(dur||.12));
       o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(dur||.12));}catch(e){}
+  }
+  // ---------- Save / level / music / daily spin (v1.1) ----------
+  var SAVE_KEY="takkar_save_v1";
+  function todayStr(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+  function saveGame(){
+    try{
+      if(typeof localStorage==="undefined")return;
+      clampCoins();
+      localStorage.setItem(SAVE_KEY,JSON.stringify({coins:coins,xp:xp,owned:owned,ownedChars:ownedChars,
+        skin:selectedSkin.id,char:selectedChar.id,soundOn:soundOn,lastSpin:lastSpinDay,lastDaily:lastDailyDay}));
+    }catch(e){}
+  }
+  function loadGame(){
+    try{
+      if(typeof localStorage==="undefined")return;
+      var raw=localStorage.getItem(SAVE_KEY);if(!raw)return;
+      var d=JSON.parse(raw);if(!d||typeof d!=="object")return;
+      if(isFinite(d.coins))coins=clamp(Math.floor(d.coins),0,999999);
+      if(isFinite(d.xp)&&d.xp>=0)xp=Math.floor(d.xp);
+      if(d.owned&&typeof d.owned==="object")for(var k in d.owned)if(d.owned[k]&&SKINS[k])owned[k]=true;
+      if(d.ownedChars&&typeof d.ownedChars==="object")CHARACTERS.forEach(function(c){if(d.ownedChars[c.id])ownedChars[c.id]=true;});
+      if(SKINS[d.skin]&&owned[d.skin]){selectedSkin=SKINS[d.skin];selectedColor=selectedSkin.c1;}
+      var ch=CHARACTERS.filter(function(c){return c.id===d.char;})[0];
+      if(ch&&ownedChars[ch.id]){selectedChar=ch;styleKey=ch.style;}
+      if(typeof d.soundOn==="boolean")soundOn=d.soundOn;
+      if(typeof d.lastSpin==="string")lastSpinDay=d.lastSpin;
+      if(typeof d.lastDaily==="string")lastDailyDay=d.lastDaily;
+    }catch(e){}
+  }
+  function levelOf(x){return Math.floor(Math.sqrt(Math.max(0,x)/100))+1;}
+  function xpForLevel(l){return 100*(l-1)*(l-1);}
+  function updateLevelUI(){
+    var lv=levelOf(xp),cur=xp-xpForLevel(lv),need=xpForLevel(lv+1)-xpForLevel(lv);
+    var lt=document.getElementById("tkLevelText"),xf=document.getElementById("tkXpFill"),
+        xt=document.getElementById("tkXpText"),ct=document.getElementById("tkCoinText");
+    if(lt)lt.textContent="⭐ Level "+lv;
+    if(xf&&xf.style)xf.style.width=clamp(cur/need*100,0,100)+"%";
+    if(xt)xt.textContent=cur+" / "+need+" XP to Level "+(lv+1)+"  ·  Total "+xp+" XP";
+    if(ct)ct.textContent="· 🪙 "+coins+" coins";
+    var sb=document.getElementById("tkSpinBtn");
+    if(sb){var done=lastSpinDay===todayStr();sb.disabled=done;
+      sb.textContent=done?"🎡 Daily Spin — come back tomorrow!":"🎡 DAILY SPIN — FREE!";}
+    var db=document.getElementById("tkDaily");
+    if(db&&lastDailyDay===todayStr()){db.disabled=true;db.textContent="Daily Reward Claimed";}
+    var so=document.getElementById("tkSound");
+    if(so)so.textContent="Sound: "+(soundOn?"ON":"OFF");
+  }
+  function addXP(n){
+    if(!n||n<=0)return;
+    var before=levelOf(xp);xp+=Math.round(n);var after=levelOf(xp);
+    if(after>before){
+      showAnnouncement("⭐ LEVEL UP! Level "+after,"Keep knocking them out, King!");
+      beep(784,.16,"triangle",.06);
+      setTimeout(function(){beep(988,.16,"triangle",.06);},130);
+      setTimeout(function(){beep(1319,.28,"triangle",.065);},260);
+      if(player&&player.alive)burst(player.x,player.y,"#ffd60a",44,440,"confetti");
+      coins+=50*after;
+    }
+    updateLevelUI();saveGame();
+  }
+  function ensureAudio(){
+    if(!audioCtx){try{var AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC();}catch(e){}}
+    if(audioCtx&&audioCtx.state==="suspended"){try{audioCtx.resume();}catch(e){}}
+    if(audioCtx&&!musicTimer)startMusic();
+  }
+  var MUSIC_LEAD=[523,587,659,784,659,587,523,587,440,523,587,659,587,523,440,392];
+  var MUSIC_BASS=[131,131,175,131,147,147,196,147];
+  function startMusic(){
+    if(musicTimer)return;
+    var tick=function(){
+      musicTimer=setTimeout(tick,235);
+      if(!audioCtx||!soundOn)return;
+      var step=musicStep%16;
+      beep(MUSIC_LEAD[step],.21,"triangle",.016);
+      if(step%2===0)beep(MUSIC_BASS[(musicStep>>1)%8],.42,"sine",.028);
+      musicStep++;
+    };
+    tick();
+  }
+  var SPIN_REWARDS=[50,100,150,200,300,500,"SKIN",100];
+  function buildWheel(){
+    var wheel=document.getElementById("tkWheel");if(!wheel||wheel.children.length)return;
+    SPIN_REWARDS.forEach(function(rw,i){
+      var sp=document.createElement("span");
+      sp.textContent=rw==="SKIN"?"FREE SKIN":rw+" 🪙";
+      var ang=i*45-90;
+      sp.style.transform="rotate("+ang+"deg) translate(58px,-50%) rotate(90deg)";
+      wheel.appendChild(sp);
+    });
+  }
+  function doSpin(){
+    if(spinning)return;
+    ensureAudio();
+    var result=document.getElementById("tkSpinResult"),go=document.getElementById("tkSpinGo");
+    if(lastSpinDay===todayStr()){result.textContent="Already spun today — come back tomorrow!";return;}
+    spinning=true;go.disabled=true;result.textContent="Spinning… good luck!";
+    var idx=Math.floor(Math.random()*8),reward=SPIN_REWARDS[idx];
+    var center=idx*45,jitter=rand(-13,13);
+    var targetMod=((360-center+jitter)%360+360)%360;
+    var curMod=((spinRotation%360)+360)%360;
+    spinRotation+=360*6+((targetMod-curMod)+360)%360;
+    var wheel=document.getElementById("tkWheel");
+    if(wheel&&wheel.style)wheel.style.transform="rotate("+spinRotation+"deg)";
+    var ticks=0,tickFn=function(){if(ticks++<22){beep(880+ticks*22,.045,"square",.02);setTimeout(tickFn,90+ticks*9);}};
+    tickFn();
+    setTimeout(function(){
+      spinning=false;go.disabled=false;lastSpinDay=todayStr();
+      if(reward==="SKIN"){
+        var locked=SKINS.filter(function(sk){return !owned[sk.id];});
+        if(locked.length){
+          var won=locked[Math.floor(Math.random()*locked.length)];
+          owned[won.id]=true;selectedSkin=won;selectedColor=won.c1;
+          if(player){player.skin=won;player.color=won.c1;}
+          result.textContent="🎉 FREE SKIN: "+won.name+" ("+won.rarity+")!";
+          showAnnouncement("FREE SKIN WON!",won.name+" · "+won.rarity);
+        }else{coins+=500;result.textContent="🎉 All skins owned — +500 coins instead!";}
+      }else{
+        coins+=reward;result.textContent="🎉 You won "+reward+" coins!";
+        showAnnouncement("+"+reward+" COINS","Daily spin reward");
+      }
+      beep(1046,.22,"triangle",.06);
+      setTimeout(function(){beep(1319,.3,"triangle",.06);},150);
+      renderSkins();updatePreviewInfo();updateLevelUI();updateUI();saveGame();
+    },4350);
   }
   function showAnnouncement(big,small){
     annBig.textContent=big;annSmall.textContent=small||"";
@@ -377,7 +563,7 @@
       infected:false,hill:0,matchCoins:0,isBoss:false,id:entitySeq++,
       weapon:isPlayer?selectedWeapon:WEAPONS[Math.floor(Math.random()*WEAPONS.length)],
       ability:isPlayer?selectedAbility:ABILITIES[Math.floor(Math.random()*ABILITIES.length)],
-      weaponCd:rand(.4,1.4),abilityCd:rand(5,11),frozen:0,hammerAngle:rand(0,6),hammerHitCd:0};
+      weaponCd:rand(.4,1.4),abilityCd:rand(5,11),frozen:0,hammerAngle:rand(0,6),hammerHitCd:0,lives:3};
   }
   function spawnOrb(x,y,value,loot){
     var p=(x===undefined)?safePos(40):{x:x,y:y};
@@ -399,7 +585,7 @@
     for(var bf=0;bf<10;bf++){var bp=safePos(120);butterflies.push({cx:bp.x,cy:bp.y,phase:rand(0,6),color:COLORS[bf%COLORS.length]});}
     if(modeKey==="boss"&&bots.length){var boss=bots[0];boss.name="BOSS EMPEROR";boss.isBoss=true;boss.mass=230;boss.x=0;boss.y=-330;boss.style="sher";boss.skin=SKINS[99];boss.color=SKINS[99].c1;}
     if(modeKey==="infected"){for(var inf=0;inf<3&&inf<bots.length;inf++){bots[inf].infected=true;bots[inf].color="#57cc04";}}
-    modeTimer=modeKey==="coinrush"?120:modeKey==="infected"?90:modeKey==="kinghill"?180:0;
+    modeTimer=modeKey==="coinrush"?120:modeKey==="infected"?90:modeKey==="kinghill"?180:modeKey==="sumo"?180:0;
     projectiles=[];beams=[];ENTITIES=bots.slice();
     if(previewOnly&&player){player.color=selectedColor;player.skin=selectedSkin;}
     renderFeed();renderMissions();
@@ -443,12 +629,11 @@
   }
   function floater(x,y,text,color){floaters.push({x:x,y:y,text:text,color:color||"#ffd60a",life:1.25});}
   function startGame(){
-    if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
-    if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();
+    ensureAudio();
     missions.forEach(function(m){m.done=false;});
     bestMass=20;resetWorld(false);
-    themeKey=validChoice(themeKey,["jungle","desert","snow","lava","beach","candy","city","rainbow"],"jungle");
-    modeKey=validChoice(modeKey,["classic","teams","turbo","royale","kinghill","coinrush","infected","boss"],"classic");
+    themeKey=validChoice(themeKey,["jungle","desert","snow","lava","beach","candy","city","rainbow","volcano"],"jungle");
+    modeKey=validChoice(modeKey,["classic","teams","turbo","royale","kinghill","coinrush","infected","boss","sumo"],"classic");
     diffKey=validChoice(diffKey,["easy","normal","hard"],"normal");
     if(!WEAPONS.some(function(w){return w.id===selectedWeapon.id;}))selectedWeapon=WEAPONS[0];
     if(!ABILITIES.some(function(a){return a.id===selectedAbility.id;}))selectedAbility=ABILITIES[0];
@@ -462,10 +647,11 @@
     if(selectedChar.id==="panda"||selectedChar.id==="robot")player.magnet=12;
     if(selectedChar.id==="fox")player.turbo=8;
     overlay.style.display="none";dashBtn.style.display="block";document.getElementById("tkFireBtn").style.display="block";document.getElementById("tkSpecialBtn").style.display="block";emotesEl.style.display="flex";running=true;matchOver=false;
-    var objective={classic:"Knock everyone out of the ring",teams:"Lead your team to victory",turbo:"Fast dash, hard hits",royale:"Be the last player alive",kinghill:"Score 100 points on the center hill",coinrush:"Collect the most coins in 2 minutes",infected:"Survive the zombies for 90 seconds",boss:"Knock the BOSS EMPEROR out of the ring"}[modeKey];
+    var objective={classic:"Knock everyone out of the ring",teams:"Lead your team to victory",turbo:"Fast dash, hard hits",royale:"Be the last player alive",kinghill:"Score 100 points on the center hill",coinrush:"Collect the most coins in 2 minutes",infected:"Survive the zombies for 90 seconds",boss:"Knock the BOSS EMPEROR out of the ring",sumo:"3 lives — last one standing in the shrinking ring! No weapons, pure takkar!"}[modeKey];
     showAnnouncement("TAKKAR START!",objective+" · "+THEMES[themeKey].zoneName);
     addFeed("Match started! Knock everyone out of the ring!");
-    beep(523,.12,"triangle",.06);setTimeout(function(){beep(784,.16,"triangle",.06);},110);
+    beep(523,.12,"triangle",.06);setTimeout(function(){beep(659,.12,"triangle",.06);},110);
+    setTimeout(function(){beep(784,.18,"triangle",.065);},220);
     updateUI();
   }
   playBtn.addEventListener("click",startGame);
@@ -478,6 +664,8 @@
   }
   function killEntity(e){
     if(!e.alive)return;e.alive=false;e.respawn=2.4;
+    if(modeKey==="sumo"){e.lives=Math.max(0,(e.lives||3)-1);
+      addFeed("<b>"+escapeHtml(e.name)+"</b> lost a life — "+e.lives+" left");}
     ghosts.push({x:e.x,y:e.y,vx:e.vx,vy:e.vy,color:e.color,r:radiusOf(e),life:1,angle:e.angle,style:e.style,name:e.name});
     burst(e.x,e.y,e.color,36,400,"star");
     var killer=(e.lastHit&&e.lastHit.alive&&gameTime-e.lastHitTime<5&&e.lastHit!==e)?e.lastHit:null;
@@ -490,7 +678,7 @@
       addFeed("<b>"+escapeHtml(killer.name)+"</b> knocked out <b>"+escapeHtml(e.name)+"</b>!");
       floater(e.x,e.y-30,"KO!","#ff4d6d");
       if(killer.isPlayer){
-        coins+=10;killer.matchCoins+=10;burst(e.x,e.y,"#ffd60a",24,380,"confetti");shockwaves.push({x:e.x,y:e.y,r:10,max:150,life:.55,color:"#ffd60a"});shake=Math.max(shake,7);floater(killer.x,killer.y-55,"+10 coins","#ffd60a");
+        coins+=10;addXP(25);killer.matchCoins+=10;burst(e.x,e.y,"#ffd60a",24,380,"confetti");shockwaves.push({x:e.x,y:e.y,r:10,max:150,life:.55,color:"#ffd60a"});shake=Math.max(shake,7);floater(killer.x,killer.y-55,"+10 coins","#ffd60a");
         beep(880,.18,"square",.045);setTimeout(function(){beep(1174,.2,"square",.04);},90);
         if(killer.streak===2)showAnnouncement("DOUBLE KILL!","Keep going, the crown is close");
         if(killer.streak===3)showAnnouncement("TRIPLE KILL!","The whole arena fears you");
@@ -507,16 +695,26 @@
         "<br>Change your map, mode or style and play again.";
       playBtn.textContent="PLAY AGAIN";
       var deathSession=matchSession;
-      setTimeout(function(){if(deathSession===matchSession&&player&&!player.alive){overlay.style.display="flex";dashBtn.style.display="none";document.getElementById("tkFireBtn").style.display="none";document.getElementById("tkSpecialBtn").style.display="none";emotesEl.style.display="none";renderSkins();renderMissions();}},2600);
+      if(modeKey==="sumo"&&e.lives>0&&!matchOver){/* respawn handled in update */}
+      else setTimeout(function(){if(deathSession===matchSession&&player&&!player.alive){overlay.style.display="flex";dashBtn.style.display="none";document.getElementById("tkFireBtn").style.display="none";document.getElementById("tkSpecialBtn").style.display="none";emotesEl.style.display="none";renderSkins();renderMissions();}},2600);
     }
     if(e.isBoss&&player&&player.alive)endMatch("BOSS DEFEATED!","The BOSS EMPEROR is out of the ring",120);
     if(modeKey==="royale")checkRoyaleEnd();
+    if(modeKey==="sumo"&&!matchOver){
+      var contenders=allEntities().filter(function(x){return x.lives>0;});
+      if(contenders.length===1&&contenders[0].isPlayer)
+        endMatch("SUMO KING!","Last one standing with "+player.lives+" lives left",100);
+      else if(e.isPlayer&&e.lives<=0)
+        endMatch("ELIMINATED!","Out of lives — "+contenders.length+" fighters remain",10);
+      else if(e.isPlayer)
+        showAnnouncement("LIFE LOST!","Lives left: "+"♥".repeat(e.lives)+" — respawning…");
+    }
   }
   function checkRoyaleEnd(){
     if(matchOver||!player)return;
     var alive=allEntities().filter(function(e){return e.alive;});
     if(alive.length===1&&alive[0].isPlayer){
-      matchOver=true;coins+=60;showAnnouncement("BATTLE ROYALE KING!","+60 coins, everyone else is out");
+      matchOver=true;coins+=60;addXP(130);saveGame();showAnnouncement("BATTLE ROYALE KING!","+60 coins, everyone else is out");
       helpEl.innerHTML="You won the Battle Royale! Kills: <b>"+player.kills+"</b> · Coins: <b>"+coins+"</b>";
       playBtn.textContent="ONE MORE MATCH";
       setTimeout(function(){overlay.style.display="flex";dashBtn.style.display="none";document.getElementById("tkFireBtn").style.display="none";document.getElementById("tkSpecialBtn").style.display="none";emotesEl.style.display="none";renderSkins();},2200);
@@ -524,6 +722,7 @@
   }
   function endMatch(title,msg,bonus){
     if(matchOver)return;matchOver=true;coins+=bonus||0;
+    addXP(30+((bonus||0)>=50?70:0));saveGame();
     showAnnouncement(title,msg+(bonus?" · +"+bonus+" coins":""));
     helpEl.innerHTML="<b>"+escapeHtml(title)+"</b><br>"+escapeHtml(msg)+"<br>Kills: <b>"+(player?player.kills:0)+"</b> · Coins: <b>"+coins+"</b>";
     playBtn.textContent="ONE MORE MATCH";beep(1046,.3,"triangle",.06);
@@ -552,6 +751,7 @@
     }
   }
   function fireWeapon(e){
+    if(modeKey==="sumo")return;
     if(!e||!e.alive||matchOver||e.weaponCd>0||e.frozen>0)return;
     var w=e.weapon||WEAPONS[0];
     if(w.id==="hammer"){if(e.isPlayer)showAnnouncement("HAMMER SPINNING!","Get close and let it hit");e.weaponCd=.6;return;}
@@ -577,6 +777,7 @@
     if(e.isPlayer)beep(w.id==="missile"?220:620,.1,"square",.035);
   }
   function useSpecial(e){
+    if(modeKey==="sumo")return;
     if(!e||!e.alive||matchOver||e.abilityCd>0||e.frozen>0)return;
     var a=e.ability||ABILITIES[0];e.abilityCd=a.cd;
     var dx=Math.cos(e.angle),dy=Math.sin(e.angle);
@@ -720,7 +921,7 @@
     var frictionRate=(zone&&themeKey==="snow")?.45:1.55;
     var friction=Math.exp(-frictionRate*dt);e.vx*=friction;e.vy*=friction;
     if(zone&&(themeKey==="desert"||themeKey==="candy"||themeKey==="rainbow"))e.mass=Math.min(260,e.mass+1.6*dt);
-    if(zone&&themeKey==="lava"){e.mass=Math.max(12,e.mass-3.2*dt);
+    if(zone&&(themeKey==="lava"||themeKey==="volcano")){e.mass=Math.max(12,e.mass-3.2*dt);
       if(Math.random()<.3)particles.push({x:e.x+rand(-15,15),y:e.y+rand(-15,15),vx:rand(-20,20),vy:rand(-70,-30),life:.5,max:.5,color:"#ff7b00",r:rand(3,7),shape:"circle",rot:0});}
     var sp=Math.sqrt(e.vx*e.vx+e.vy*e.vy),maxSp=e.dashing>0?780:445;
     if(sp>maxSp){e.vx=e.vx/sp*maxSp;e.vy=e.vy/sp*maxSp;}
@@ -746,6 +947,11 @@
         if(modeKey==="coinrush")endMatch("COIN RUSH OVER!","You collected "+(player?player.matchCoins:0)+" match coins",(player?player.matchCoins:0));
         else if(modeKey==="infected"){if(player&&!player.infected)endMatch("YOU SURVIVED!","The zombies could not catch you",70);else endMatch("ZOMBIES WIN!","Run faster next time",10);}
         else if(modeKey==="kinghill")endMatch("KING OF THE HILL OVER!","Your hill points: "+Math.floor(player?player.hill:0),Math.floor(player?player.hill/2:0));
+        else if(modeKey==="sumo"){
+          var ranked=allEntities().slice().sort(function(a,b){return (b.lives-a.lives)||(b.kills-a.kills)||(b.mass-a.mass);});
+          if(ranked[0]&&ranked[0].isPlayer)endMatch("SUMO KING!","Time up — you top the ring",100);
+          else endMatch("SUMO OVER!",(ranked[0]?ranked[0].name:"Nobody")+" wins the ring",10);
+        }
       }
     }
     if(modeKey==="kinghill"&&!matchOver){
@@ -757,7 +963,11 @@
       else{var hb=bots.filter(function(b){return b.hill>=100;})[0];if(hb)endMatch("HILL LOST",hb.name+" reached 100 points first",10);}
     }
     var cycle=modeKey==="royale"?42:60,phase=gameTime%cycle,shrinkStart=cycle-20;
-    if(modeKey==="royale"){
+    if(modeKey==="sumo"){
+      var st2=clamp(gameTime/120,0,1);arenaR=ARENA_BASE-(ARENA_BASE-340)*st2;
+      banner.style.display=gameTime>10?"block":"none";
+      banner.textContent="SUMO RING IS SHRINKING!";
+    }else if(modeKey==="royale"){
       var t=clamp(gameTime/150,0,1);arenaR=ARENA_BASE-(ARENA_BASE-430)*t;
       banner.style.display=gameTime>18?"block":"none";
       banner.textContent="BATTLE ROYALE — THE ARENA IS SHRINKING!";
@@ -774,9 +984,14 @@
       if(powers.length<3){var p=safePos(160),types=["shield","magnet","turbo","bomb"];
         powers.push({x:p.x,y:p.y,type:types[Math.floor(Math.random()*types.length)],r:17,pulse:rand(0,6)});}}
     var ents=allEntities();
-    if(player&&player.alive&&!matchOver){moveEntity(player,playerInput(),dt);bestMass=Math.max(bestMass,player.mass);}
+    if(player&&player.alive&&!matchOver){moveEntity(player,playerInput(),dt);bestMass=Math.max(bestMass,player.mass);
+      xpPlayTimer+=dt;if(xpPlayTimer>=30){xpPlayTimer=0;addXP(10);}}
+    if(player&&!player.alive&&modeKey==="sumo"&&player.lives>0&&!matchOver){
+      player.respawn-=dt;
+      if(player.respawn<=0){respawn(player);showAnnouncement("BACK IN THE RING!","Lives left: "+"♥".repeat(player.lives));}
+    }
     bots.forEach(function(b){
-      if(!b.alive){if(modeKey!=="royale"&&!b.isBoss){b.respawn-=dt;if(b.respawn<=0)respawn(b);}return;}
+      if(!b.alive){if(modeKey!=="royale"&&!b.isBoss&&!(modeKey==="sumo"&&b.lives<=0)){b.respawn-=dt;if(b.respawn<=0)respawn(b);}return;}
       botThink(b,dt);var dx=b.tx-b.x,dy=b.ty-b.y,d=Math.sqrt(dx*dx+dy*dy)||1;
       if(b.wantDash){b.angle=Math.atan2(dy,dx);doDash(b);}
       var slowFactor=gameTime<slowBotsUntil?.42:1;
@@ -931,7 +1146,7 @@
     if(attacker.isPlayer)beep(520,.09,"square",.035);
     attacker.dashing=0;
   }
-  function score(e){return Math.round(e.mass+e.kills*35);}
+  function score(e){return Math.round(e.mass+e.kills*35+(modeKey==="sumo"?(e.lives||0)*50:0));}
   function updateUI(){
     if(player){
       var extra="";
@@ -945,6 +1160,7 @@
       if(modeKey==="coinrush")extra+="<br>Match coins: "+player.matchCoins;
       if(modeKey==="infected")extra+="<br>"+(player.infected?"YOU ARE A ZOMBIE":"Escape the zombies")+" · Infected: "+allEntities().filter(function(e){return e.alive&&e.infected;}).length;
       if(modeKey==="boss"){var bossEnt=bots.filter(function(b){return b.isBoss;})[0];extra+="<br>BOSS mass: "+(bossEnt&&bossEnt.alive?Math.round(bossEnt.mass):"DEFEATED");}
+      if(modeKey==="sumo")extra+="<br>Lives: "+"♥".repeat(Math.max(0,player.lives||0))+" · Fighters left: "+allEntities().filter(function(x){return x.lives>0;}).length;
       if(revengeName)extra+="<br>Revenge target: "+escapeHtml(revengeName);
       clampCoins();
       document.getElementById("tkFps").textContent=Math.round(fps)+" FPS · "+["LOW","MED","HIGH"][quality];
@@ -953,7 +1169,7 @@
       spBtn.style.opacity=player.abilityCd>0?.55:1;
       var fiBtn=document.getElementById("tkFireBtn");
       fiBtn.style.opacity=player.weaponCd>0?.55:1;
-      statsEl.innerHTML="Mass "+Math.round(player.mass)+" ("+tierOf(player.mass)+") · Kills "+player.kills+
+      statsEl.innerHTML="⭐ Lv "+levelOf(xp)+" · Mass "+Math.round(player.mass)+" ("+tierOf(player.mass)+") · Kills "+player.kills+
         "<br>Coins "+coins+" · "+escapeHtml(player.weapon.name)+(player.shield?" · SHIELD":"")+(player.magnet>0?" · MAGNET":"")+(player.turbo>0?" · TURBO":"")+(player.frozen>0?" · FROZEN":"")+extra;
       var cdMax=(modeKey==="turbo"?1.15:2.2)/((player.char&&player.char.dash)||1);
       dashFill.style.width=(player.dashCd<=0?100:(1-player.dashCd/cdMax)*100)+"%";
@@ -1014,7 +1230,7 @@
       ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=3;ctx.setLineDash([12,9]);
       ctx.lineDashOffset=-gameTime*28;ctx.stroke();ctx.setLineDash([]);
       ctx.fillStyle="rgba(255,255,255,.75)";ctx.font="800 "+Math.max(11,15*zoom)+"px Arial";
-      ctx.fillText({jungle:"POND",desert:"OASIS",snow:"ICE",lava:"LAVA",beach:"OCEAN",candy:"CANDY",city:"BOOST",rainbow:"RAINBOW"}[themeKey]||"",sx(z.x),sy(z.y));
+      ctx.fillText({jungle:"POND",desert:"OASIS",snow:"ICE",lava:"LAVA",beach:"OCEAN",candy:"CANDY",city:"BOOST",rainbow:"RAINBOW",volcano:"LAVA POOL"}[themeKey]||"",sx(z.x),sy(z.y));
     });
     // Small land decor, swaying
     decor.forEach(function(d){if(inView(d.x,d.y,70))drawDecor(d,sx,sy,zoom);});
@@ -1070,7 +1286,7 @@
     for(var di=0;di<72;di++){
       var da=di/72*Math.PI*2,dx=Math.cos(da)*(arenaR-16),dy=Math.sin(da)*(arenaR-16);
       ctx.save();ctx.translate(sx(dx),sy(dy));ctx.rotate(da+Math.PI/2);
-      ctx.fillStyle=themeKey==="lava"?"#3a2a26":themeKey==="snow"?"#ffffff":"#7a4a21";
+      ctx.fillStyle=(themeKey==="lava"||themeKey==="volcano")?"#3a2a26":themeKey==="snow"?"#ffffff":"#7a4a21";
       ctx.fillRect(-4*zoom,-13*zoom,8*zoom,26*zoom);
       ctx.fillStyle=COLORS[di%COLORS.length];ctx.beginPath();ctx.arc(0,-13*zoom,4.5*zoom,0,Math.PI*2);ctx.fill();
       ctx.restore();
@@ -1447,7 +1663,7 @@
   }
   resetWorld(false);
   player=makeEntity("Boss",selectedColor,true,-1);player.x=0;player.y=0;lifeStart=0;ENTITIES=[player].concat(bots);
-  updateUI();renderMissions();
+  updateUI();renderMissions();updateLevelUI();buildWheel();
   requestAnimationFrame(loop);
 })();
 </script>

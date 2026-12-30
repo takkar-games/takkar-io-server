@@ -12,8 +12,8 @@ const crypto = require('crypto');
 const PORT = Number(process.env.PORT) || 8080;
 const ARENA = 900;
 const TICK = 1 / 60;
-const MODES = ['classic', 'teams', 'turbo', 'royale', 'kinghill', 'coinrush', 'infected', 'boss'];
-const MAPS = ['jungle', 'desert', 'snow', 'lava', 'beach', 'candy', 'city', 'rainbow'];
+const MODES = ['classic', 'teams', 'turbo', 'royale', 'kinghill', 'coinrush', 'infected', 'boss', 'sumo'];
+const MAPS = ['jungle', 'desert', 'snow', 'lava', 'beach', 'candy', 'city', 'rainbow', 'volcano'];
 const CHARACTERS = { ball: { speed: 1, power: 1, dash: 1 }, sher: { speed: .96, power: 1.22, dash: 1 },
   truck: { speed: .92, power: 1.3, dash: .92 }, rocket: { speed: 1.24, power: .94, dash: 1.12 },
   bunny: { speed: 1.1, power: .92, dash: 1.45 }, turtle: { speed: .9, power: 1.08, dash: .95 },
@@ -157,13 +157,17 @@ function makeEntity(name, opts = {}) {
     weapon: opts.weapon || 'cannon', ability: opts.ability || 'shockwave',
     dashCd: 0, dashing: 0, weaponCd: rand(.4, 1.2), abilityCd: rand(4, 10),
     shield: false, magnet: 0, turbo: 0, frozen: 0, infected: false,
-    hill: 0, matchCoins: 0, lastHit: null, lastHitTime: -99, hammerAngle: rand(0, 6), hammerHitCd: 0,
+    hill: 0, matchCoins: 0, lives: 3, lastHit: null, lastHitTime: -99, hammerAngle: rand(0, 6), hammerHitCd: 0,
     input: { angle: 0, move: 0 }, aiTimer: 0, tx: 0, ty: 0, emote: '', emoteT: 0 };
 }
 function makeRoom(code, mode, map) {
   const room = { code, mode, map, humans: new Map(), bots: [], orbs: [], projectiles: [], beams: [],
-    time: 0, arenaR: ARENA, timer: mode === 'coinrush' ? 120 : mode === 'infected' ? 90 : mode === 'kinghill' ? 180 : 0,
-    feed: [], events: [], slowUntil: -1, slowBy: null, over: false, created: Date.now() };
+    time: 0, arenaR: ARENA, timer: mode === 'coinrush' ? 120 : mode === 'infected' ? 90 : mode === 'kinghill' ? 180 : mode === 'sumo' ? 180 : 0,
+    feed: [], events: [], slowUntil: -1, slowBy: null, over: false, created: Date.now(),
+    lavaPatches: map === 'volcano' ? Array.from({ length: 4 }, () => {
+      const a = rand(0, 6.28), d = rand(160, ARENA - 320);
+      return { x: Math.cos(a) * d, y: Math.sin(a) * d, r: rand(95, 135) };
+    }) : [] };
   for (let i = 0; i < 170; i++) room.orbs.push(spawnOrb(room));
   if (mode === 'boss') {
     const boss = makeEntity('BOSS EMPEROR', { isBot: true, mass: 230, skin: 99, char: 'badshah' });
@@ -281,7 +285,7 @@ function weaponHit(room, attacker, victim, nx, ny, power, massLoss, freeze) {
   victim.mass = Math.max(12, victim.mass - (massLoss || 0));
   if (freeze) victim.frozen = Math.max(victim.frozen, freeze);
   victim.lastHit = attacker; victim.lastHitTime = room.time;
-  event(room, { t: 'hit', x: victim.x, y: victim.y });
+  event(room, { t: 'hit', x: victim.x, y: victim.y, victimId: victim.id, attackerId: attacker.id });
   if (room.mode === 'infected' && attacker.infected && !victim.infected) {
     victim.infected = true;
     feed(room, victim.name + ' got infected!');
@@ -289,6 +293,7 @@ function weaponHit(room, attacker, victim, nx, ny, power, massLoss, freeze) {
   }
 }
 function fireWeapon(room, e) {
+  if (room.mode === 'sumo') return; // Sumo Ring: no weapons, pure takkar
   if (!e.alive || e.weaponCd > 0 || e.frozen > 0 || room.over) return;
   if (e.weapon === 'hammer') { e.weaponCd = .6; return; }
   e.weaponCd = WEAPONS[e.weapon];
@@ -312,6 +317,7 @@ function fireWeapon(room, e) {
     life: e.weapon === 'boomerang' ? 1.7 : 2.2, age: 0, hitIds: {}, angle: e.angle });
 }
 function useSpecial(room, e) {
+  if (room.mode === 'sumo') return; // Sumo Ring: no abilities either
   if (!e.alive || e.abilityCd > 0 || e.frozen > 0 || room.over) return;
   e.abilityCd = ABILITIES[e.ability];
   const dx = Math.cos(e.angle), dy = Math.sin(e.angle);
@@ -335,8 +341,9 @@ function useSpecial(room, e) {
 function killEntity(room, e) {
   if (!e.alive) return;
   e.alive = false; e.respawn = 2.4;
-  event(room, { t: 'ko', x: e.x, y: e.y, name: e.name });
+  if (room.mode === 'sumo') e.lives = Math.max(0, (e.lives || 3) - 1);
   const killer = (e.lastHit && e.lastHit.alive && room.time - e.lastHitTime < 5 && e.lastHit !== e) ? e.lastHit : null;
+  event(room, { t: 'ko', x: e.x, y: e.y, name: e.name, victimId: e.id, killerId: killer ? killer.id : null });
   const loot = clamp(Math.round(e.mass / 4), 4, 18);
   for (let i = 0; i < loot; i++) {
     const a = rand(0, 6.28), d = rand(10, 95);
@@ -349,6 +356,11 @@ function killEntity(room, e) {
     killer.kills++; killer.mass = Math.min(260, killer.mass + 6); killer.matchCoins += 10;
     feed(room, killer.name + ' knocked out ' + e.name + '!');
   } else feed(room, e.name + ' fell out of the ring!');
+  if (room.mode === 'sumo') {
+    feed(room, e.name + ' lost a life — ' + e.lives + ' left');
+    const contenders = allEntities(room).filter(x => x.lives > 0);
+    if (contenders.length === 1) endRoom(room, contenders[0].name + ' WINS THE SUMO RING!');
+  }
   if (e.isBoss) endRoom(room, 'BOSS DEFEATED!');
   if (room.mode === 'royale') {
     const alive = allEntities(room).filter(x => x.alive);
@@ -362,11 +374,11 @@ function endRoom(room, message) {
   event(room, { t: 'announce', text: message });
   setTimeout(() => { // reset for the next match in the same party
     room.over = false; room.time = 0; room.arenaR = ARENA;
-    room.timer = room.mode === 'coinrush' ? 120 : room.mode === 'infected' ? 90 : room.mode === 'kinghill' ? 180 : 0;
+    room.timer = room.mode === 'coinrush' ? 120 : room.mode === 'infected' ? 90 : room.mode === 'kinghill' ? 180 : room.mode === 'sumo' ? 180 : 0;
     for (const e of allEntities(room)) {
       const a = rand(0, 6.28), d = rand(0, ARENA - 280);
       e.x = Math.cos(a) * d; e.y = Math.sin(a) * d; e.vx = e.vy = 0;
-      e.mass = e.isBoss ? 230 : 20; e.kills = 0; e.hill = 0; e.matchCoins = 0; e.alive = true;
+      e.mass = e.isBoss ? 230 : 20; e.kills = 0; e.hill = 0; e.matchCoins = 0; e.lives = 3; e.alive = true;
       e.infected = room.mode === 'infected' && e.isBot && room.bots.indexOf(e) < 3;
     }
     feed(room, 'New match started!');
@@ -430,13 +442,18 @@ function tickRoom(room, dt) {
         const top = allEntities(room).sort((a, b) => b.matchCoins - a.matchCoins)[0];
         endRoom(room, top.name + ' WINS COIN RUSH!');
       } else if (room.mode === 'infected') endRoom(room, 'SURVIVORS WIN!');
+      else if (room.mode === 'sumo') {
+        const top = allEntities(room).sort((a, b) => (b.lives - a.lives) || (b.kills - a.kills) || (b.mass - a.mass))[0];
+        endRoom(room, top.name + ' WINS THE SUMO RING!');
+      }
       else if (room.mode === 'kinghill') {
         const top = allEntities(room).sort((a, b) => b.hill - a.hill)[0];
         endRoom(room, top.name + ' IS KING OF THE HILL!');
       }
     }
   }
-  if (room.mode === 'royale') room.arenaR = ARENA - (ARENA - 430) * clamp(room.time / 150, 0, 1);
+  if (room.mode === 'sumo') room.arenaR = ARENA - (ARENA - 340) * clamp(room.time / 120, 0, 1);
+  else if (room.mode === 'royale') room.arenaR = ARENA - (ARENA - 430) * clamp(room.time / 150, 0, 1);
   else {
     const phase = room.time % 60;
     room.arenaR = phase < 40 ? ARENA : phase < 47 ? ARENA - (ARENA - 640) * ((phase - 40) / 7)
@@ -453,7 +470,7 @@ function tickRoom(room, dt) {
   const ents = allEntities(room);
   for (const e of ents) {
     if (!e.alive) {
-      if (room.mode !== 'royale' && !e.isBoss && !room.over) {
+      if (room.mode !== 'royale' && !e.isBoss && !room.over && !(room.mode === 'sumo' && e.lives <= 0)) {
         e.respawn -= dt;
         if (e.respawn <= 0) {
           const a = rand(0, 6.28), d = rand(0, room.arenaR - 280);
@@ -473,6 +490,12 @@ function tickRoom(room, dt) {
       const dir = e.input.move ? { x: Math.cos(e.input.angle), y: Math.sin(e.input.angle) } : { x: 0, y: 0 };
       moveEntity(room, e, dir, dt * (slowed ? .55 : 1));
     }
+  }
+  // Volcano lava pools drain mass (server-side, like the offline lava zone)
+  if (room.lavaPatches.length) for (const e of ents) {
+    if (!e.alive) continue;
+    for (const lp of room.lavaPatches)
+      if (dist2(e.x, e.y, lp.x, lp.y) < lp.r * lp.r) { e.mass = Math.max(12, e.mass - 3.2 * dt); break; }
   }
   // Orbs
   for (let i = room.orbs.length - 1; i >= 0; i--) {
@@ -589,8 +612,9 @@ function snapshot(room) {
       angle: r1(e.angle), mass: Math.round(e.mass), kills: e.kills, alive: e.alive, team: e.team,
       skin: e.skin, char: e.char, weapon: e.weapon, isBot: e.isBot, isBoss: e.isBoss,
       infected: e.infected, shield: e.shield, frozen: e.frozen > 0, dashing: e.dashing > 0,
-      hill: Math.floor(e.hill), matchCoins: e.matchCoins, emote: e.emoteT > 0 ? e.emote : '',
+      hill: Math.floor(e.hill), matchCoins: e.matchCoins, lives: e.lives, emote: e.emoteT > 0 ? e.emote : '',
       weaponCd: r1(e.weaponCd), abilityCd: r1(e.abilityCd), dashCd: r1(e.dashCd), hammerAngle: r1(e.hammerAngle) })),
+    lavaPatches: room.lavaPatches.map(lp => ({ x: Math.round(lp.x), y: Math.round(lp.y), r: Math.round(lp.r) })),
     orbs: room.orbs.map(o => [Math.round(o.x), Math.round(o.y), Math.round(o.r), o.color, o.loot ? 1 : 0]),
     projectiles: room.projectiles.map(p => ({ x: r1(p.x), y: r1(p.y), angle: r1(p.angle), type: p.type })),
     beams: room.beams.map(b => ({ x1: r1(b.x1), y1: r1(b.y1), x2: r1(b.x2), y2: r1(b.y2) })) };

@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Takkar.io — Multiplayer</title>
+<meta name="theme-color" content="#8338ec">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#1b1035;color:#fff;overflow:hidden}
+  #wrap{position:relative;width:100vw;height:100dvh;touch-action:none;user-select:none;-webkit-user-select:none}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .panel{position:absolute;z-index:5;background:rgba(20,16,48,.78);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:10px 12px;backdrop-filter:blur(6px)}
+  #hud{top:12px;left:12px;min-width:190px} #hud b{letter-spacing:.5px}
+  #stats{font-size:13px;line-height:1.55;color:#e6e2ff}
+  #board{top:12px;right:12px;min-width:170px} #board h3{margin:0 0 6px;font-size:13px;letter-spacing:1px;color:#ffd166}
+  #board div{font-size:13px;line-height:1.65;white-space:nowrap}
+  #feed{position:absolute;left:12px;bottom:12px;z-index:5;font-size:13px;line-height:1.6;text-shadow:0 2px 8px #000;pointer-events:none}
+  #fps{position:absolute;left:12px;top:150px;z-index:5;background:rgba(0,0,0,.55);color:#80ed99;font-size:12px;font-weight:900;padding:5px 10px;border-radius:99px}
+  #banner{position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:6;background:#d90429;font-weight:900;padding:9px 18px;border-radius:99px;display:none;white-space:nowrap}
+  #announce{position:absolute;top:24%;left:50%;transform:translate(-50%,-50%);z-index:8;font-size:42px;font-weight:900;color:#ffd60a;text-shadow:0 4px 0 rgba(0,0,0,.25),0 8px 28px rgba(0,0,0,.55);display:none;text-align:center;pointer-events:none}
+  .btn{position:absolute;z-index:7;border-radius:50%;border:3px solid rgba(255,255,255,.7);color:#fff;font-weight:900;cursor:pointer;display:none}
+  .btn:active{transform:scale(.93)}
+  #dashBtn{right:18px;bottom:20px;width:92px;height:92px;font-size:18px;background:radial-gradient(circle at 35% 30%,#ffd166,#ff4d6d 72%)}
+  #fireBtn{right:122px;bottom:20px;width:76px;height:76px;font-size:14px;background:radial-gradient(circle at 35% 30%,#ffe45e,#ff7b00 72%)}
+  #specialBtn{right:26px;bottom:126px;width:76px;height:76px;font-size:12px;background:radial-gradient(circle at 35% 30%,#e0aaff,#7209b7 72%)}
+  #emotes{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:7;display:none;gap:7px}
+  #emotes button{padding:8px 13px;border-radius:99px;border:2px solid rgba(255,255,255,.55);background:rgba(20,16,48,.75);color:#fff;font-weight:900;cursor:pointer}
+  #overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:14px;
+    background:linear-gradient(125deg,rgba(255,77,109,.92),rgba(131,56,236,.92),rgba(58,134,255,.92),rgba(6,214,160,.92));
+    background-size:300% 300%;animation:bgmove 9s ease infinite}
+  @keyframes bgmove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  #card{width:min(640px,97%);margin:auto;background:linear-gradient(160deg,rgba(35,16,72,.95),rgba(12,52,84,.95));
+    border:2px solid rgba(255,255,255,.4);border-radius:26px;padding:22px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+  #logo{font-size:54px;font-weight:900;letter-spacing:-1px;background:linear-gradient(90deg,#ffd60a,#ff7b00,#ff4d6d);
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:bounce 1.8s ease-in-out infinite}
+  @keyframes bounce{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}
+  .tag{color:#e6e2ff;margin:6px 0 14px}
+  label{display:block;text-align:left;font-size:12px;font-weight:900;letter-spacing:1px;color:#ffd166;margin:12px 0 5px}
+  input,select{width:100%;padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,.3);font-size:16px;font-weight:700}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row{display:flex;gap:9px;margin-top:14px}
+  .bigbtn{flex:1;padding:15px 8px;border:0;border-radius:14px;font-size:17px;font-weight:900;color:#fff;cursor:pointer}
+  #createBtn{background:linear-gradient(90deg,#ffb020,#ff4d6d)}
+  #quickBtn{background:linear-gradient(90deg,#06d6a0,#118ab2)}
+  #joinBtn{background:linear-gradient(90deg,#8338ec,#3a86ff)}
+  #status{margin-top:12px;font-size:14px;color:#ffe9a8;min-height:20px}
+  .help{margin-top:10px;font-size:12.5px;line-height:1.65;color:#cfc8f5}
+  #skinPreview{width:74px;height:74px;border-radius:50%;margin:8px auto 0;border:4px solid #fff;box-shadow:inset -12px -14px 22px rgba(0,0,0,.28),inset 10px 12px 18px rgba(255,255,255,.45)}
+  @media(max-width:560px){#logo{font-size:42px}.grid{grid-template-columns:1fr}#board{min-width:132px}#board div{font-size:12px}#emotes{bottom:118px}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+  <div id="banner"></div>
+  <div id="announce"></div>
+  <div class="panel" id="hud"><b>TAKKAR.IO ONLINE</b><div id="stats">Connecting…</div></div>
+  <div class="panel" id="board"><h3>LEADERBOARD</h3><div id="boardRows"></div></div>
+  <div id="fps">60 FPS</div>
+  <div id="feed"></div>
+  <div id="emotes">
+    <button data-e="Hello!">Hello!</button><button data-e="GG!">GG!</button>
+    <button data-e="I'm King!">I'm King!</button><button data-e="Help!">Help!</button>
+  </div>
+  <button class="btn" id="dashBtn">DASH</button>
+  <button class="btn" id="fireBtn">FIRE</button>
+  <button class="btn" id="specialBtn">SPECIAL</button>
+  <div id="overlay">
+    <div id="card">
+      <div id="logo">TAKKAR.IO</div>
+      <div class="tag">Knock everyone out of the ring. Become the King — now online with friends!</div>
+      <label>YOUR NAME</label>
+      <input id="name" maxlength="14" value="Player">
+      <div class="grid">
+        <div><label>GAME MODE</label><select id="mode">
+          <option value="classic">Classic</option><option value="teams">Teams</option>
+          <option value="turbo">Turbo</option><option value="royale">Battle Royale</option>
+          <option value="kinghill">King of the Hill</option><option value="coinrush">Coin Rush</option>
+          <option value="infected">Infected</option><option value="boss">Boss Fight</option>
+        </select></div>
+        <div><label>MAP</label><select id="map">
+          <option value="jungle">Jungle</option><option value="desert">Desert</option>
+          <option value="snow">Snow</option><option value="lava">Lava Land</option>
+          <option value="beach">Beach</option><option value="candy">Candy Land</option>
+          <option value="city">City</option><option value="rainbow">Rainbow Valley</option>
+        </select></div>
+        <div><label>CHARACTER</label><select id="char">
+          <option value="ball">Ball Hero</option><option value="sher">Lion King</option>
+          <option value="truck">Truck Art</option><option value="rocket">Rocket</option>
+          <option value="bunny">Bunny Dash</option><option value="turtle">Turtle Shield</option>
+          <option value="panda">Panda Magnet</option><option value="fox">Fox Turbo</option>
+          <option value="robot">Robot X</option><option value="dragon">Dragon</option>
+          <option value="ninja">Ninja</option><option value="badshah">Emperor</option>
+        </select></div>
+        <div><label>WEAPON (F)</label><select id="weapon">
+          <option value="cannon">Cannon</option><option value="boomerang">Boomerang</option>
+          <option value="freeze">Freeze Gun</option><option value="missile">Missile</option>
+          <option value="hammer">Orbit Hammer</option><option value="laser">Laser</option>
+        </select></div>
+        <div><label>SPECIAL ABILITY (Q)</label><select id="ability">
+          <option value="shockwave">Shockwave</option><option value="giant">Giant Mode</option>
+          <option value="teleport">Teleport</option><option value="dome">Shield Dome</option>
+          <option value="magnetstorm">Magnet Storm</option><option value="timeslow">Time Slow</option>
+        </select></div>
+        <div><label>SKIN (1–100)</label><input id="skin" type="range" min="1" max="100" value="1">
+          <div id="skinPreview"></div></div>
+      </div>
+      <div class="row">
+        <button class="bigbtn" id="createBtn">CREATE PARTY</button>
+        <button class="bigbtn" id="quickBtn">QUICK PLAY</button>
+      </div>
+      <label>JOIN WITH PARTY CODE</label>
+      <div class="row" style="margin-top:0">
+        <input id="code" maxlength="8" placeholder="e.g. K7PX2A" style="text-transform:uppercase">
+        <button class="bigbtn" id="joinBtn" style="flex:0 0 150px">JOIN</button>
+      </div>
+      <div class="row"><a href="/offline" style="flex:1;text-decoration:none">
+        <button class="bigbtn" style="width:100%;background:linear-gradient(90deg,#7209b7,#f72585)">PLAY vs BOTS (OFFLINE)</button></a></div>
+      <div id="status"></div>
+      <div class="help">PC: Mouse to move · Space/Click = DASH · F = FIRE · Q = SPECIAL<br>
+      Mobile: Left joystick + DASH / FIRE / SPECIAL buttons<br>
+      The server runs the game, so nobody can cheat their speed, mass or coins.<br><a href="/privacy" style="color:#ffd166">Privacy Policy</a></div>
+    </div>
+  </div>
+</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const canvas = $('game'), ctx = canvas.getContext('2d');
+let W = 800, H = 600, DPR = 1, quality = 2, fps = 60, lastTs = 0;
+const PALETTES = [["#ff4d6d","#ffb020"],["#4cc9f0","#4361ee"],["#80ed99","#06d6a0"],["#c77dff","#ff4d6d"],["#ffd60a","#ff7b00"],["#f72585","#7209b7"],["#00f5d4","#00bbf9"],["#fee440","#f15bb5"],["#9b5de5","#00f5d4"],["#ef476f","#ffd166"],["#06d6a0","#118ab2"],["#ff9e00","#ff0054"],["#3a86ff","#8338ec"],["#fb5607","#ffbe0b"],["#2ec4b6","#e71d36"],["#ff70a6","#70d6ff"],["#ffd670","#e9ff70"],["#b8f2e6","#ffa5ab"],["#5a189a","#ff8500"],["#111111","#ffd60a"]];
+const PATTERNS = ['dots','stripes','stars','checker','rings'];
+const THEMES = { jungle:['#8fce5a','#5da244','#2f6b35'], desert:['#f2d492','#dfb96e','#b98a45'],
+  snow:['#ffffff','#dceef7','#a9c6d8'], lava:['#6b4a3a','#4a322b','#2b1d1a'],
+  beach:['#ffe8a3','#f7cf7d','#219ebc'], candy:['#ffd6f2','#ffb3e2','#c77dff'],
+  city:['#cfd8dc','#9fb3c8','#455a64'], rainbow:['#b8f7c1','#8be0ff','#8338ec'] };
+const ORB_COLORS = ['#ffd166','#ffffff','#ff8fa3','#ffe45e','#caffbf','#9bf6ff'];
+function skinColors(id){ return PALETTES[((id % 20) + 20) % 20]; }
+function updateSkinPreview(){
+  const id = Number($('skin').value) - 1, c = skinColors(id);
+  $('skinPreview').style.background = `radial-gradient(circle at 32% 28%,#ffffffcc,transparent 42%),linear-gradient(135deg,${c[0]},${c[1]})`;
+}
+$('skin').addEventListener('input', updateSkinPreview); updateSkinPreview();
+
+function resize(){
+  W = innerWidth; H = innerHeight;
+  DPR = Math.min([1, 1.35, 1.75][quality], devicePixelRatio || 1);
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+}
+addEventListener('resize', resize); resize();
+
+// ---------- Networking ----------
+let ws = null, myId = null, state = null, prevState = null, stateAt = 0, prevStateAt = 0;
+let partyCode = '', particles = [], shockwaves = [];
+function serverUrl(){
+  if (location.protocol === 'http:' || location.protocol === 'https:')
+    return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+  return 'ws://localhost:8080/ws';
+}
+function connect(action, code){
+  const status = $('status');
+  status.textContent = 'Connecting to server…';
+  if (ws) { try { ws.close(); } catch(e){} }
+  ws = new WebSocket(serverUrl());
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ type:'join', action, code: code || '',
+      name: $('name').value, mode: $('mode').value, map: $('map').value,
+      char: $('char').value, weapon: $('weapon').value, ability: $('ability').value,
+      skin: Number($('skin').value) - 1 }));
+  };
+  ws.onmessage = ev => {
+    let msg; try { msg = JSON.parse(ev.data); } catch(e){ return; }
+    if (msg.type === 'joined') {
+      myId = msg.you; partyCode = msg.code;
+      $('overlay').style.display = 'none';
+      for (const id of ['dashBtn','fireBtn','specialBtn']) $(id).style.display = 'block';
+      $('emotes').style.display = 'flex';
+      announce('PARTY ' + partyCode, 2200);
+    } else if (msg.type === 'state') {
+      prevState = state; prevStateAt = stateAt;
+      state = msg; stateAt = performance.now();
+      for (const ev2 of msg.events || []) {
+        if (ev2.t === 'ko') burst(ev2.x, ev2.y, '#ffd60a', 26);
+        if (ev2.t === 'hit') burst(ev2.x, ev2.y, '#ffffff', 8);
+        if (ev2.t === 'shock') shockwaves.push({ x:ev2.x, y:ev2.y, r:20, max:ev2.r, life:.55 });
+        if (ev2.t === 'announce') announce(ev2.text, 3200);
+      }
+      updateHud();
+    } else if (msg.type === 'error') {
+      status.textContent = msg.message;
+      $('overlay').style.display = 'flex';
+    }
+  };
+  ws.onclose = () => {
+    if ($('overlay').style.display === 'none') {
+      $('overlay').style.display = 'flex';
+      $('status').textContent = 'Disconnected from server. Create or join a party again.';
+      for (const id of ['dashBtn','fireBtn','specialBtn']) $(id).style.display = 'none';
+      $('emotes').style.display = 'none';
+    } else status.textContent = 'Could not connect. Is the server running? (node server.js)';
+  };
+  ws.onerror = () => { status.textContent = 'Connection error. Is the server running? (node server.js)'; };
+}
+$('createBtn').onclick = () => connect('create');
+$('quickBtn').onclick = () => connect('quick');
+$('joinBtn').onclick = () => connect('join', $('code').value.trim().toUpperCase());
+function announce(text, ms){
+  const a = $('announce'); a.textContent = text; a.style.display = 'block';
+  clearTimeout(a._t); a._t = setTimeout(() => a.style.display = 'none', ms || 2000);
+}
+
+// ---------- Input (only direction + buttons leave this device) ----------
+const pointer = { x:0, y:0, active:false, joyId:null, joyOx:0, joyOy:0, joyDx:0, joyDy:0 };
+const keys = {}; let queued = { dash:false, fire:false, special:false };
+canvas.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch' && e.clientX < W * .62) {
+    pointer.joyId = e.pointerId; pointer.joyOx = e.clientX; pointer.joyOy = e.clientY; pointer.joyDx = pointer.joyDy = 0;
+  } else {
+    pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true;
+    if (e.pointerType === 'mouse') { if (e.button === 2) queued.fire = true; else queued.dash = true; }
+  }
+});
+canvas.addEventListener('pointermove', e => {
+  if (pointer.joyId === e.pointerId) {
+    let dx = e.clientX - pointer.joyOx, dy = e.clientY - pointer.joyOy;
+    const d = Math.hypot(dx, dy); if (d > 48) { dx = dx / d * 48; dy = dy / d * 48; }
+    pointer.joyDx = dx / 48; pointer.joyDy = dy / 48;
+  } else { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; }
+});
+const endPointer = e => { if (pointer.joyId === e.pointerId) { pointer.joyId = null; pointer.joyDx = pointer.joyDy = 0; } };
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => {
+  keys[e.key.toLowerCase()] = true;
+  if (e.key === ' ') { e.preventDefault(); queued.dash = true; }
+  if (e.key.toLowerCase() === 'f') queued.fire = true;
+  if (e.key.toLowerCase() === 'q' || e.key.toLowerCase() === 'e') queued.special = true;
+});
+addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; pointer.active = false; pointer.joyId = null; });
+$('dashBtn').addEventListener('pointerdown', e => { e.preventDefault(); queued.dash = true; });
+$('fireBtn').addEventListener('pointerdown', e => { e.preventDefault(); queued.fire = true; });
+$('specialBtn').addEventListener('pointerdown', e => { e.preventDefault(); queued.special = true; });
+$('emotes').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b && ws && ws.readyState === 1) ws.send(JSON.stringify({ type:'emote', emote:b.dataset.e }));
+});
+function inputVector(){
+  let dx = 0, dy = 0;
+  if (keys['a'] || keys['arrowleft']) dx -= 1;
+  if (keys['d'] || keys['arrowright']) dx += 1;
+  if (keys['w'] || keys['arrowup']) dy -= 1;
+  if (keys['s'] || keys['arrowdown']) dy += 1;
+  if (dx || dy) return { angle: Math.atan2(dy, dx), move: 1 };
+  if (pointer.joyId !== null && Math.hypot(pointer.joyDx, pointer.joyDy) > .14)
+    return { angle: Math.atan2(pointer.joyDy, pointer.joyDx), move: 1 };
+  if (pointer.active) {
+    const mx = pointer.x - W / 2, my = pointer.y - H / 2;
+    if (Math.hypot(mx, my) > 24) return { angle: Math.atan2(my, mx), move: 1 };
+  }
+  return { angle: 0, move: 0 };
+}
+setInterval(() => {
+  if (!ws || ws.readyState !== 1 || !myId) return;
+  const v = inputVector();
+  ws.send(JSON.stringify({ type:'input', angle:v.angle, move:v.move,
+    dash:queued.dash, fire:queued.fire, special:queued.special }));
+  queued = { dash:false, fire:false, special:false };
+}, 1000 / 30);
+
+// ---------- Rendering ----------
+function burst(x, y, color, n){
+  if (particles.length > 380) particles.splice(0, particles.length - 380);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.28, s = 50 + Math.random() * 300;
+    particles.push({ x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, life:.7, color, r:2 + Math.random()*4 });
+  }
+}
+function radiusOf(e){ return e.isBoss ? 76 : Math.min(56, 16 + Math.sqrt(Math.max(1, e.mass)) * 1.65); }
+function score(e){ return Math.round(e.mass + e.kills * 35); }
+function interpolated(){
+  if (!state) return null;
+  if (!prevState || stateAt === prevStateAt) return state;
+  const t = Math.min(1, (performance.now() - stateAt) / Math.max(1, stateAt - prevStateAt));
+  const prevById = {};
+  for (const e of prevState.entities) prevById[e.id] = e;
+  const entities = state.entities.map(e => {
+    const p = prevById[e.id];
+    if (!p || !p.alive || !e.alive) return e;
+    return Object.assign({}, e, { x: p.x + (e.x - p.x) * t, y: p.y + (e.y - p.y) * t });
+  });
+  return Object.assign({}, state, { entities });
+}
+function drawPattern(e, r){
+  const pat = PATTERNS[Math.floor(e.skin / 20) % 5], c = skinColors(e.skin);
+  ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.29); ctx.clip();
+  ctx.globalAlpha = .5; ctx.fillStyle = c[1]; ctx.strokeStyle = c[1];
+  if (pat === 'dots') for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
+    ctx.beginPath(); ctx.arc(i * r * .48 + (j % 2 ? r * .2 : 0), j * r * .48, r * .15, 0, 6.29); ctx.fill(); }
+  else if (pat === 'stripes') { ctx.save(); ctx.rotate(-.6);
+    for (let i = -3; i <= 3; i++) ctx.fillRect(i * r * .42, -r * 1.3, r * .2, r * 2.6); ctx.restore(); }
+  else if (pat === 'checker') { const s = r * .42;
+    for (let i = -3; i < 3; i++) for (let j = -3; j < 3; j++) if ((i + j) % 2 === 0) ctx.fillRect(i * s, j * s, s, s); }
+  else if (pat === 'rings') { ctx.lineWidth = r * .13;
+    for (let i = 1; i <= 3; i++) { ctx.beginPath(); ctx.arc(0, 0, r * i / 3.4, 0, 6.29); ctx.stroke(); } }
+  else for (let i = 0; i < 9; i++) {
+    const a = i * 2.4, d = r * (.25 + (i % 3) * .28), x = Math.cos(a) * d, y = Math.sin(a) * d;
+    ctx.beginPath();
+    for (let j = 0; j < 8; j++) { const aa = j * Math.PI / 4, rr = j % 2 === 0 ? r * .17 : r * .07;
+      j === 0 ? ctx.moveTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr) : ctx.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); }
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+function updateHud(){
+  if (!state) return;
+  const me = state.entities.find(e => e.id === myId);
+  const sorted = state.entities.filter(e => e.alive).sort((a, b) => score(b) - score(a)).slice(0, 5);
+  $('boardRows').textContent = '';
+  sorted.forEach((e, i) => {
+    const d = document.createElement('div');
+    d.textContent = (i + 1) + '. ' + (i === 0 ? 'KING ' : '') + e.name + (e.id === myId ? ' (YOU)' : '') + ' — ' + score(e);
+    $('boardRows').appendChild(d);
+  });
+  $('feed').textContent = '';
+  (state.feed || []).forEach(f => { const d = document.createElement('div'); d.textContent = f; $('feed').appendChild(d); });
+  if (me) {
+    let extra = '';
+    if (state.timer) extra += '<br>Time: ' + state.timer + 's';
+    if (state.mode === 'kinghill') extra += '<br>Hill points: ' + me.hill + '/100';
+    if (state.mode === 'coinrush') extra += '<br>Match coins: ' + me.matchCoins;
+    if (state.mode === 'infected') extra += '<br>' + (me.infected ? 'YOU ARE A ZOMBIE' : 'Escape the zombies');
+    $('stats').innerHTML = 'Party <b>' + partyCode + '</b> · ' + state.humans + ' players online<br>' +
+      'Mass ' + me.mass + ' · Kills ' + me.kills + ' · Coins ' + me.matchCoins +
+      (me.shield ? ' · SHIELD' : '') + (me.frozen ? ' · FROZEN' : '') + extra;
+    $('specialBtn').textContent = me.abilityCd > 0 ? Math.ceil(me.abilityCd) + 's' : 'SPECIAL';
+    $('specialBtn').style.opacity = me.abilityCd > 0 ? .55 : 1;
+    $('fireBtn').style.opacity = me.weaponCd > 0 ? .55 : 1;
+    $('dashBtn').style.opacity = me.dashCd > 0 ? .55 : 1;
+  }
+  const banner = $('banner');
+  if (state.arenaR < 880) { banner.style.display = 'block'; banner.textContent = 'THE ARENA IS SHRINKING!'; }
+  else banner.style.display = 'none';
+}
+let qualityTimer = 0;
+function draw(ts){
+  requestAnimationFrame(draw);
+  const dt = Math.min(.1, (ts - lastTs) / 1000 || .016); lastTs = ts;
+  if (dt > 0) fps = fps * .92 + Math.min(1 / dt, 240) * .08;
+  qualityTimer += dt;
+  if (qualityTimer > 2) { qualityTimer = 0;
+    if (fps < 52 && quality > 0) { quality--; resize(); }
+    else if (fps > 59 && quality < 2) { quality++; resize(); }
+    $('fps').textContent = Math.round(fps) + ' FPS · ' + ['LOW','MED','HIGH'][quality];
+  }
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const s = interpolated();
+  const theme = THEMES[s ? s.map : 'jungle'] || THEMES.jungle;
+  ctx.fillStyle = theme[2]; ctx.fillRect(0, 0, W, H);
+  if (!s) return;
+  const me = s.entities.find(e => e.id === myId);
+  const camX = me ? me.x : 0, camY = me ? me.y : 0;
+  const zoom = Math.max(.52, Math.min(1.02, Math.min(W, H) / 780)) *
+    (me ? Math.max(.78, Math.min(1.08, Math.pow(25 / (radiusOf(me) + 8), .16))) : 1);
+  const sx = x => W / 2 + (x - camX) * zoom, sy = y => H / 2 + (y - camY) * zoom;
+  const grad = ctx.createRadialGradient(sx(0), sy(0), 80, sx(0), sy(0), s.arenaR * zoom);
+  grad.addColorStop(0, theme[0]); grad.addColorStop(1, theme[1]);
+  ctx.beginPath(); ctx.arc(sx(0), sy(0), s.arenaR * zoom, 0, 6.29); ctx.fillStyle = grad; ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.fillStyle = 'rgba(0,0,0,.12)';
+  const step = 90;
+  for (let gx = Math.floor((camX - W / 2 / zoom) / step) * step; gx < camX + W / 2 / zoom + step; gx += step)
+    for (let gy = Math.floor((camY - H / 2 / zoom) / step) * step; gy < camY + H / 2 / zoom + step; gy += step) {
+      ctx.beginPath(); ctx.arc(sx(gx), sy(gy), 2.4, 0, 6.29); ctx.fill();
+    }
+  if (s.mode === 'kinghill') {
+    ctx.beginPath(); ctx.arc(sx(0), sy(0), 235 * zoom, 0, 6.29);
+    ctx.fillStyle = 'rgba(255,214,10,.3)'; ctx.fill();
+    ctx.strokeStyle = '#ffd60a'; ctx.lineWidth = 5; ctx.setLineDash([16, 10]);
+    ctx.lineDashOffset = -performance.now() / 24; ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(120,70,0,.9)'; ctx.font = '900 20px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('KING HILL', sx(0), sy(-185));
+  }
+  for (const o of s.orbs) {
+    const x = sx(o[0]), y = sy(o[1]);
+    if (x < -30 || x > W + 30 || y < -30 || y > H + 30) continue;
+    ctx.beginPath(); ctx.arc(x, y, Math.max(2.4, o[2] * zoom), 0, 6.29);
+    ctx.fillStyle = ORB_COLORS[o[3]]; ctx.fill();
+    ctx.beginPath(); ctx.arc(x - 2, y - 2, 2, 0, 6.29); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
+  }
+  for (const bm of s.beams) {
+    ctx.beginPath(); ctx.moveTo(sx(bm.x1), sy(bm.y1)); ctx.lineTo(sx(bm.x2), sy(bm.y2));
+    ctx.strokeStyle = '#ff3355'; ctx.lineWidth = 7 * zoom; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5 * zoom; ctx.stroke();
+  }
+  for (const pr of s.projectiles) {
+    ctx.save(); ctx.translate(sx(pr.x), sy(pr.y)); ctx.rotate(pr.angle);
+    if (pr.type === 'boomerang') {
+      ctx.rotate(performance.now() / 45); ctx.strokeStyle = '#b45f06'; ctx.lineWidth = 7 * zoom; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, 0, 15 * zoom, -.4, Math.PI * .75); ctx.stroke();
+    } else if (pr.type === 'missile') {
+      ctx.fillStyle = '#e63946'; ctx.fillRect(-16 * zoom, -7 * zoom, 30 * zoom, 14 * zoom);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(14 * zoom, -7 * zoom);
+      ctx.lineTo(26 * zoom, 0); ctx.lineTo(14 * zoom, 7 * zoom); ctx.closePath(); ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.arc(0, 0, 10 * zoom, 0, 6.29);
+      ctx.fillStyle = pr.type === 'freeze' ? '#90e0ef' : '#343a40'; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+    ctx.restore();
+  }
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .96; p.vy *= .96;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+    ctx.beginPath(); ctx.arc(sx(p.x), sy(p.y), p.r * zoom, 0, 6.29); ctx.fillStyle = p.color; ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  for (let i = shockwaves.length - 1; i >= 0; i--) {
+    const sw = shockwaves[i]; sw.life -= dt; sw.r += (sw.max - sw.r) * dt * 7;
+    if (sw.life <= 0) { shockwaves.splice(i, 1); continue; }
+    ctx.globalAlpha = Math.max(0, Math.min(.85, sw.life * 1.5));
+    ctx.beginPath(); ctx.arc(sx(sw.x), sy(sw.y), sw.r * zoom, 0, 6.29);
+    ctx.strokeStyle = '#c77dff'; ctx.lineWidth = 6 * zoom; ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(sx(0), sy(0), s.arenaR * zoom, 0, 6.29);
+  ctx.strokeStyle = '#ff3355'; ctx.lineWidth = 8; ctx.stroke();
+  const ents = s.entities.filter(e => e.alive).sort((a, b) => a.mass - b.mass);
+  let leader = null;
+  for (const e of ents) if (!leader || score(e) > score(leader)) leader = e;
+  for (const e of ents) drawEntity(e, sx, sy, zoom, e === leader);
+  // Minimap
+  const size = 104, mx0 = 14, my0 = H - size - 54;
+  ctx.beginPath(); ctx.arc(mx0 + size / 2, my0 + size / 2, size / 2, 0, 6.29);
+  ctx.fillStyle = 'rgba(20,16,48,.68)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.stroke();
+  for (const e of s.entities) {
+    if (!e.alive) continue;
+    ctx.beginPath();
+    ctx.arc(mx0 + size / 2 + e.x / 900 * size / 2, my0 + size / 2 + e.y / 900 * size / 2, e.id === myId ? 4.5 : 2.6, 0, 6.29);
+    ctx.fillStyle = e.id === myId ? '#ffd166' : skinColors(e.skin)[0]; ctx.fill();
+  }
+}
+function drawEntity(e, sx, sy, zoom, isLeader){
+  const x = sx(e.x), y = sy(e.y), r = radiusOf(e) * zoom;
+  const c = skinColors(e.skin);
+  ctx.beginPath(); ctx.ellipse(x, y + r * .85, r * .9, r * .28, 0, 0, 6.29);
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fill();
+  if (e.team !== -1 && state.mode === 'teams') {
+    ctx.beginPath(); ctx.arc(x, y, r + 8, 0, 6.29);
+    ctx.strokeStyle = e.team === 0 ? 'rgba(255,60,80,.9)' : 'rgba(60,140,255,.9)';
+    ctx.lineWidth = 4; ctx.setLineDash([10, 7]); ctx.lineDashOffset = -performance.now() / 28; ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (e.shield) { ctx.beginPath(); ctx.arc(x, y, r + 11, 0, 6.29); ctx.strokeStyle = 'rgba(76,201,240,.95)'; ctx.lineWidth = 4; ctx.stroke(); }
+  const speed = Math.hypot(e.vx, e.vy), stretch = Math.min(.2, speed / 2600) + (e.dashing ? .16 : 0);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(e.angle); ctx.scale(1 + stretch, 1 - stretch * .62);
+  if (e.char === 'sher' || e.char === 'panda' || e.char === 'fox' || e.char === 'dragon') {
+    ctx.fillStyle = '#b45f06';
+    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283;
+      ctx.beginPath(); ctx.arc(Math.cos(a) * r * .92, Math.sin(a) * r * .92, r * .34, 0, 6.29); ctx.fill(); }
+  }
+  if (e.char === 'truck' || e.char === 'robot' || e.char === 'badshah') {
+    ctx.fillStyle = '#222';
+    for (const w of [[-.58,-.92],[.58,-.92],[-.58,.92],[.58,.92]]) {
+      ctx.beginPath(); ctx.arc(w[0] * r, w[1] * r, r * .27, 0, 6.29); ctx.fill(); }
+    const g = ctx.createLinearGradient(-r, -r, r, r);
+    g.addColorStop(0, '#fff'); g.addColorStop(.35, c[0]); g.addColorStop(1, c[1]);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-r * 1.02, -r * .88, r * 2.04, r * 1.76, r * .34);
+    else ctx.rect(-r * 1.02, -r * .88, r * 2.04, r * 1.76);
+    ctx.fill(); ctx.lineWidth = e.id === myId ? 5 : 3; ctx.strokeStyle = e.id === myId ? '#fff' : 'rgba(0,0,0,.4)'; ctx.stroke();
+    ctx.fillStyle = '#4cc9f0'; ctx.fillRect(r * .28, -r * .58, r * .52, r * 1.16);
+  } else {
+    const g = ctx.createRadialGradient(-r * .35, -r * .4, r * .12, 0, 0, r);
+    g.addColorStop(0, '#fff'); g.addColorStop(.32, e.infected ? '#57cc04' : c[0]); g.addColorStop(1, c[1]);
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.29); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = e.id === myId ? 5 : 3; ctx.strokeStyle = e.id === myId ? '#fff' : 'rgba(0,0,0,.35)'; ctx.stroke();
+  }
+  drawPattern(e, r);
+  if (e.weapon !== 'hammer') {
+    ctx.fillStyle = e.weapon === 'freeze' ? '#118ab2' : e.weapon === 'laser' ? '#7209b7' : e.weapon === 'missile' ? '#e63946' : '#343a40';
+    ctx.fillRect(r * .72, -r * .17, r * .72, r * .34);
+    ctx.fillStyle = '#ffd60a'; ctx.fillRect(r * 1.34, -r * .1, r * .14, r * .2);
+  }
+  if (e.frozen) {
+    ctx.beginPath(); ctx.arc(0, 0, r + 5, 0, 6.29);
+    ctx.fillStyle = 'rgba(144,224,239,.42)'; ctx.fill(); ctx.strokeStyle = '#caf0f8'; ctx.lineWidth = 4; ctx.stroke();
+  }
+  const blink = (performance.now() / 1000 + e.id) % 3.7 < .12;
+  for (const sd of [-1, 1]) {
+    const ex = r * .34, ey = sd * r * .34;
+    if (blink) { ctx.strokeStyle = '#111'; ctx.lineWidth = Math.max(2, r * .07);
+      ctx.beginPath(); ctx.moveTo(ex - r * .13, ey); ctx.lineTo(ex + r * .13, ey); ctx.stroke(); }
+    else {
+      ctx.beginPath(); ctx.arc(ex, ey, Math.max(3, r * .17), 0, 6.29); ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.beginPath(); ctx.arc(ex + r * .06, ey, Math.max(2, r * .085), 0, 6.29); ctx.fillStyle = '#111'; ctx.fill();
+    }
+  }
+  ctx.strokeStyle = '#111'; ctx.lineWidth = Math.max(2, r * .07); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(r * .42, 0, r * .24, -.75, .75); ctx.stroke();
+  ctx.restore();
+  if (e.weapon === 'hammer') {
+    const hx = x + Math.cos(e.hammerAngle) * (r + 42 * zoom), hy = y + Math.sin(e.hammerAngle) * (r + 42 * zoom);
+    ctx.strokeStyle = 'rgba(60,40,20,.75)'; ctx.lineWidth = 3.5; ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(hx, hy); ctx.stroke(); ctx.setLineDash([]);
+    ctx.save(); ctx.translate(hx, hy); ctx.rotate(e.hammerAngle + Math.PI / 2);
+    ctx.fillStyle = '#6c757d'; ctx.fillRect(-24 * zoom, -13 * zoom, 48 * zoom, 26 * zoom);
+    ctx.fillStyle = '#ffd60a'; ctx.fillRect(-24 * zoom, -4 * zoom, 48 * zoom, 8 * zoom); ctx.restore();
+  }
+  if (isLeader) {
+    ctx.save(); ctx.translate(x, y - r * 1.3 + Math.sin(performance.now() / 200) * 3);
+    ctx.fillStyle = '#ffd60a'; ctx.strokeStyle = '#b8860b'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-r * .52, r * .24); ctx.lineTo(-r * .52, -r * .18); ctx.lineTo(-r * .22, r * .08);
+    ctx.lineTo(0, -r * .34); ctx.lineTo(r * .22, r * .08); ctx.lineTo(r * .52, -r * .18); ctx.lineTo(r * .52, r * .24);
+    ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  ctx.font = '800 ' + Math.max(12, Math.min(19, r * .48)) + 'px Arial';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.68)';
+  const label = e.name + ' · ' + e.mass, ly = y - r - (isLeader ? r * .52 : 8);
+  ctx.strokeText(label, x, ly);
+  ctx.fillStyle = e.id === myId ? '#ffd166' : '#fff'; ctx.fillText(label, x, ly);
+  if (e.emote) {
+    ctx.font = '900 14px Arial';
+    const tw = ctx.measureText(e.emote).width + 22;
+    ctx.fillStyle = 'rgba(255,255,255,.96)';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x - tw / 2, ly - 42, tw, 28, 13); else ctx.rect(x - tw / 2, ly - 42, tw, 28);
+    ctx.fill(); ctx.fillStyle = '#222'; ctx.textBaseline = 'middle'; ctx.fillText(e.emote, x, ly - 27);
+  }
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

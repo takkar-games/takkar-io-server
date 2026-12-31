@@ -30,7 +30,7 @@ are ignored by the server.
 - Clients send only inputs (direction + dash/fire/special buttons) 30x/second.
 - Server sends state snapshots 20x/second; the client interpolates between
   them and renders at display refresh rate with an FPS counter.
-- All 8 modes, 8 maps, 12 characters, 6 weapons, 6 abilities and 100 skins
+- All 9 modes, 9 maps, 12 characters, 6 weapons, 6 abilities and 100 skins
   from the single-player game are supported.
 
 ## Security built in

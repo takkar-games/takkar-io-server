@@ -56,8 +56,8 @@
   .tk-lobby{position:relative;display:grid;grid-template-columns:292px 1fr;gap:18px;text-align:left;margin-top:8px}
   .tk-left{text-align:center}
   .tk-previewwrap{position:relative;border-radius:22px;padding:8px;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.34),rgba(255,255,255,.07) 62%);border:2px dashed rgba(255,255,255,.45)}
-  #tkPreview{width:100%;height:238px;display:block}
-  .tk-previewinfo{font-weight:900;font-size:15px;line-height:1.45;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+  #tkPreview{width:min(238px,100%);height:auto;aspect-ratio:1/1;display:block;margin:0 auto}
+  .tk-previewinfo{margin-top:8px;font-weight:900;font-size:15px;line-height:1.45;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.4)}
   .tk-previewinfo small{display:block;color:#ffe9a8;font-size:12.5px}
   .tk-right{min-width:0}
   .tk-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
@@ -75,7 +75,7 @@
   .tk-skinball{display:block;width:40px;height:40px;margin:0 auto 4px;border-radius:50%;border:3px solid rgba(255,255,255,.75);box-shadow:inset -8px -10px 16px rgba(0,0,0,.25),inset 7px 8px 12px rgba(255,255,255,.45)}
   .tk-rarity{font-size:9.5px;letter-spacing:.6px;text-transform:uppercase}
   .tk-r-Common{color:#dbe7ff}.tk-r-Rare{color:#4cc9f0}.tk-r-Epic{color:#e0aaff}.tk-r-Legendary{color:#ffd60a}
-  @media(max-width:760px){.tk-lobby{grid-template-columns:1fr}.tk-left{max-width:340px;margin:0 auto;width:100%}#tkPreview{height:205px}.tk-opts{grid-template-columns:repeat(2,1fr)}#tkCharOpts{grid-template-columns:repeat(2,1fr)}.tk-skins{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:760px){.tk-lobby{grid-template-columns:1fr}.tk-left{max-width:340px;margin:0 auto;width:100%}#tkPreview{width:min(205px,100%)}.tk-opts{grid-template-columns:repeat(2,1fr)}#tkCharOpts{grid-template-columns:repeat(2,1fr)}.tk-skins{grid-template-columns:repeat(4,1fr)}}
   .tk-actionbtn{position:absolute;z-index:7;width:76px;height:76px;border-radius:50%;border:3px solid rgba(255,255,255,.7);color:#fff;font-size:14px;font-weight:900;display:none;cursor:pointer}
   .tk-actionbtn:active{transform:scale(.93)}
   .tk-firebtn{right:122px;bottom:20px;background:radial-gradient(circle at 35% 30%,#ffe45e,#ff7b00 72%);box-shadow:0 10px 28px rgba(255,123,0,.45)}
@@ -161,7 +161,7 @@
       <div class="tk-tag">Knock everyone out of the ring. Become the King!</div>
       <div class="tk-lobby">
         <div class="tk-left">
-          <div class="tk-previewwrap"><canvas id="tkPreview" width="520" height="476"></canvas></div>
+          <div class="tk-previewwrap"><canvas id="tkPreview" width="476" height="476"></canvas></div>
           <div class="tk-previewinfo" id="tkPreviewInfo">Ball Hero<small>Classic Takkar style</small></div>
           <div class="tk-levelbox"><b id="tkLevelText">⭐ Level 1</b> <span class="tk-xptext" id="tkCoinText"></span>
             <div class="tk-xpbar"><div class="tk-xpfill" id="tkXpFill"></div></div>
@@ -1875,7 +1875,7 @@
     var bounce=Math.abs(Math.sin(t*3.4))*34,squash=1+Math.sin(t*6.8)*.09,r=104;
     pctx.beginPath();pctx.ellipse(pw/2,ph/2+118,96-bounce*.5,20,0,0,Math.PI*2);
     pctx.fillStyle="rgba(0,0,0,.28)";pctx.fill();
-    pctx.save();pctx.translate(pw/2,ph/2-bounce);pctx.rotate(Math.sin(t*2.2)*.1);pctx.scale(1+squash*.55,1-squash*.45);
+    pctx.save();pctx.translate(pw/2,ph/2-bounce);pctx.rotate(Math.sin(t*2.2)*.1);pctx.scale(1+(squash-1)*.55,1-(squash-1)*.45);
     var fake={skin:selectedSkin,style:selectedChar.style};
     if(fake.style==="sher"){
       pctx.fillStyle="#b45f06";

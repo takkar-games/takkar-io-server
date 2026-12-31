@@ -101,6 +101,32 @@
   .tk-wheel span{position:absolute;left:50%;top:50%;font-weight:900;color:#fff;font-size:15px;text-shadow:0 2px 5px rgba(0,0,0,.65);transform-origin:0 0;white-space:nowrap}
   .tk-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffb020 72%);border:4px solid #fff;color:#5b2b00;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px;text-align:center}
   .tk-spinresult{min-height:26px;font-size:18px;font-weight:900;color:#fff;margin:8px 0}
+
+  /* v1.2: tutorial, pause, toast, combo, hint, achievements */
+  .tk-combo{position:absolute;top:15%;left:50%;transform:translateX(-50%);z-index:8;display:none;font-size:34px;font-weight:900;color:#ff4d6d;text-shadow:0 3px 0 rgba(0,0,0,.3),0 8px 26px rgba(0,0,0,.55);pointer-events:none;letter-spacing:.5px}
+  .tk-combo.show{display:block;animation:tkComboPop .45s ease}
+  @keyframes tkComboPop{0%{transform:translateX(-50%) scale(.5) rotate(-4deg)}60%{transform:translateX(-50%) scale(1.25) rotate(2deg)}100%{transform:translateX(-50%) scale(1)}}
+  .tk-hint{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:8;display:none;background:rgba(20,16,48,.85);border:2px solid #ffd60a;color:#fff;font-weight:900;font-size:15px;padding:10px 18px;border-radius:99px;pointer-events:none;white-space:nowrap;animation:tkHintPulse 1s ease-in-out infinite}
+  @keyframes tkHintPulse{0%,100%{transform:translateX(-50%) scale(1);box-shadow:0 0 0 0 rgba(255,214,10,.55)}50%{transform:translateX(-50%) scale(1.06);box-shadow:0 0 0 12px rgba(255,214,10,0)}}
+  .tk-toast{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:30;display:none;background:linear-gradient(90deg,#7209b7,#f72585);border:2px solid #ffd166;color:#fff;font-weight:900;font-size:15px;padding:12px 20px;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.5);text-align:center;max-width:92%}
+  .tk-toast.show{display:block;animation:tkToastIn .4s ease}
+  @keyframes tkToastIn{from{opacity:0;transform:translate(-50%,-16px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+  .tk-modal{position:absolute;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(10,4,32,.72);padding:14px}
+  .tk-modal.show{display:flex}
+  .tk-modalcard{text-align:center;background:linear-gradient(160deg,#3b1470,#701c57);border:2px solid #ffd166;border-radius:24px;padding:22px 24px;box-shadow:0 24px 70px rgba(0,0,0,.6);width:min(430px,96%)}
+  .tk-modalcard h2{margin:0 0 8px;color:#ffd60a;font-size:27px}
+  .tk-modalcard p{color:#fff;font-size:16px;line-height:1.55;margin:6px 0 14px}
+  .tk-tuticon{font-size:52px;line-height:1.1}
+  .tk-tutdots{color:#ffd166;font-size:15px;letter-spacing:5px;margin:4px 0 12px}
+  .tk-modalcard .tk-smallbtn{width:100%;margin-top:8px;font-size:15px;padding:13px 8px}
+  .tk-profilestats{margin-top:8px;font-size:12.5px;font-weight:800;color:#ffe9a8;text-align:center}
+  .tk-achbtn{width:100%;margin-top:9px;padding:11px;border:2px solid rgba(255,209,102,.8);border-radius:13px;background:rgba(255,209,102,.16);color:#ffd166;font-size:14px;font-weight:900;cursor:pointer}
+  .tk-achpanel{display:none;text-align:left;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:13px;padding:10px 12px;font-size:13px;line-height:1.5;color:#eef7df}
+  .tk-achpanel.show{display:block}
+  .tk-ach{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.1);opacity:.55}
+  .tk-ach:last-child{border-bottom:0}
+  .tk-ach.unlocked{opacity:1;color:#ffe9a8}
+  .tk-ach small{display:block;color:#d7e8c3;font-size:11.5px}
   @media(max-width:560px){.tk-wrap{min-height:560px}.tk-logo{font-size:40px}.tk-board{min-width:128px;padding:8px 10px}.tk-board div{font-size:12px}.tk-hud{min-width:140px;padding:8px 10px}.tk-feed{display:none}.tk-announce .big{font-size:34px}.tk-emotes{bottom:118px}}
 </style>
 <div class="tk-wrap" id="tkWrap" lang="en">
@@ -125,6 +151,9 @@
   <button class="tk-actionbtn tk-firebtn" id="tkFireBtn" type="button">FIRE</button>
   <button class="tk-actionbtn tk-specialbtn" id="tkSpecialBtn" type="button">SPECIAL</button>
   <div class="tk-fps" id="tkFps">60 FPS</div>
+  <div class="tk-combo" id="tkCombo"></div>
+  <div class="tk-hint" id="tkHint">➤ Dash into a rival near the edge to knock them out!</div>
+  <div class="tk-toast" id="tkToast"></div>
   <div class="tk-overlay" id="tkOverlay">
     <div class="tk-card">
       <span class="tk-float f1"></span><span class="tk-float f2"></span><span class="tk-float f3"></span><span class="tk-float f4"></span>
@@ -138,6 +167,8 @@
             <div class="tk-xpbar"><div class="tk-xpfill" id="tkXpFill"></div></div>
             <div class="tk-xptext" id="tkXpText">0 XP</div>
           </div>
+          <div class="tk-profilestats" id="tkProfileStats">🏆 KOs 0 · Matches 0 · Wins 0 · Achievements 0/10</div>
+          <button type="button" class="tk-achbtn" id="tkAchBtn">🏆 ACHIEVEMENTS</button>
           <button type="button" class="tk-spinbtn" id="tkSpinBtn">🎡 DAILY SPIN — FREE!</button>
           <div class="tk-label">YOUR NAME</div>
           <input id="tkName" maxlength="14" value="Boss" aria-label="Your name">
@@ -176,8 +207,31 @@
           <div class="tk-skins" id="tkSkins"></div>
           <div class="tk-label">MISSIONS</div>
           <div class="tk-missions" id="tkMissions"></div>
+          <div class="tk-label">ACHIEVEMENTS</div>
+          <div class="tk-achpanel" id="tkAchPanel"><div id="tkAchList"></div></div>
         </div>
       </div>
+    </div>
+  </div>
+  <div class="tk-modal" id="tkTutorial">
+    <div class="tk-modalcard">
+      <div class="tk-tuticon" id="tkTutIcon">🖱️</div>
+      <h2 id="tkTutTitle">Move!</h2>
+      <p id="tkTutText">Move your mouse (or drag the joystick) and your fighter follows. Collect glowing orbs to grow bigger and stronger.</p>
+      <div class="tk-tutdots" id="tkTutDots">●○○</div>
+      <button type="button" class="tk-smallbtn" id="tkTutNext" style="background:linear-gradient(90deg,#ffb020,#ff4d6d);font-size:17px">NEXT ➤</button>
+      <button type="button" class="tk-smallbtn" id="tkTutSkip">Skip tutorial</button>
+    </div>
+  </div>
+  <div class="tk-modal" id="tkPause">
+    <div class="tk-modalcard">
+      <h2>⏸ PAUSED</h2>
+      <p>Take a breath, King. The ring is waiting.</p>
+      <button type="button" class="tk-smallbtn" id="tkPauseResume" style="background:linear-gradient(90deg,#06d6a0,#118ab2);font-size:17px">▶ RESUME</button>
+      <button type="button" class="tk-smallbtn" id="tkPauseRestart">↻ RESTART MATCH</button>
+      <button type="button" class="tk-smallbtn" id="tkPauseSound">Sound: ON</button>
+      <button type="button" class="tk-smallbtn" id="tkPauseQuality">Quality: AUTO</button>
+      <button type="button" class="tk-smallbtn" id="tkPauseQuit">🏠 QUIT TO LOBBY</button>
     </div>
   </div>
   <div class="tk-spinwrap" id="tkSpinWrap">
@@ -213,6 +267,31 @@
   var fps=60,frameMs=16.7,quality=2,qualityTimer=0,accumulator=0,slowBotsUntil=-1,matchSession=0,bestSurvival=0,lastEmoteAt=-9;
   var coins=600,bestMass=20,selectedColor="#ff4d6d",audioCtx=null,powerTimer=4,uiTimer=0,soundOn=true,dailyClaimed=false;
   var xp=0,lastSpinDay="",lastDailyDay="",spinRotation=0,spinning=false,xpPlayTimer=0,musicStep=0,musicTimer=null;
+
+  // ---------- v1.2 state: tutorial, achievements, stats, pause, juice ----------
+  var tutorialSeen=false,tutorialStep=0,tutorialActive=false,hintUntil=0,paused=false;
+  var stats={kos:0,matches:0,wins:0,modes:{}};
+  var achUnlocked={},qualityMode="auto";
+  var comboCount=0,lastComboAt=-99,hitStopUntil=0,slowMoUntil=0,lastTauntAt=-99,toastTimer=null,hintTimer=null;
+  var ACHIEVEMENTS=[
+    {id:"first_ko",icon:"💥",name:"First Takkar!",desc:"Knock out your first rival",test:function(){return stats.kos>=1;}},
+    {id:"ko10",icon:"🥊",name:"KO Machine",desc:"10 total knockouts",test:function(){return stats.kos>=10;}},
+    {id:"ko50",icon:"👑",name:"Arena Legend",desc:"50 total knockouts",test:function(){return stats.kos>=50;}},
+    {id:"win1",icon:"🏆",name:"First Crown",desc:"Win a match",test:function(){return stats.wins>=1;}},
+    {id:"win5",icon:"⭐",name:"Five Crowns",desc:"Win 5 matches",test:function(){return stats.wins>=5;}},
+    {id:"level5",icon:"🚀",name:"Rising Star",desc:"Reach Level 5",test:function(){return levelOf(xp)>=5;}},
+    {id:"combo3",icon:"🔥",name:"Combo King",desc:"Land a x3 KO combo",test:function(){return comboCount>=3;}},
+    {id:"mass100",icon:"🦍",name:"Heavyweight",desc:"Reach 100 mass in a match",test:function(){return bestMass>=100;}},
+    {id:"matches10",icon:"🎮",name:"Regular",desc:"Play 10 matches",test:function(){return stats.matches>=10;}},
+    {id:"modes5",icon:"🧭",name:"Explorer",desc:"Play 5 different modes",test:function(){return Object.keys(stats.modes).length>=5;}}
+  ];
+  var TUTORIAL_STEPS=[
+    {icon:"🖱️",title:"Move!",text:"Move your mouse (or drag the joystick) and your fighter follows. Collect glowing orbs to grow bigger and stronger."},
+    {icon:"💨",title:"Dash into rivals!",text:"Press SPACE or click (DASH button on mobile) to charge. A fast dash sends rivals flying — bigger fighters hit harder."},
+    {icon:"👑",title:"Knock them out!",text:"Push everyone out of the ring to score KOs and take the crown. Watch the shrinking ring, and use F for your weapon and Q for your special!"}
+  ];
+  var BOT_TAUNTS_KO=["Too slow!","Out you go!","Ring is mine!","Nice try!","Takkar! 💥"];
+  var BOT_TAUNTS_DEATH=["Ouch! My crown!","I'll be back!","That was luck!","Nooo!","GG, King!"];
   var themeKey="jungle",modeKey="classic",styleKey="ball",diffKey="normal";
   var revengeName=null,spectateTarget=null,lifeStart=0,annTimer=null;
   var pointer={x:0,y:0,active:false,joyId:null,joyOx:0,joyOy:0,joyDx:0,joyDy:0},keys={};
@@ -419,7 +498,8 @@
       if(typeof localStorage==="undefined")return;
       clampCoins();
       localStorage.setItem(SAVE_KEY,JSON.stringify({coins:coins,xp:xp,owned:owned,ownedChars:ownedChars,
-        skin:selectedSkin.id,char:selectedChar.id,soundOn:soundOn,lastSpin:lastSpinDay,lastDaily:lastDailyDay}));
+        skin:selectedSkin.id,char:selectedChar.id,soundOn:soundOn,lastSpin:lastSpinDay,lastDaily:lastDailyDay,
+        tutorialSeen:tutorialSeen,stats:stats,achievements:achUnlocked,qualityMode:qualityMode}));
     }catch(e){}
   }
   function loadGame(){
@@ -437,6 +517,17 @@
       if(typeof d.soundOn==="boolean")soundOn=d.soundOn;
       if(typeof d.lastSpin==="string")lastSpinDay=d.lastSpin;
       if(typeof d.lastDaily==="string")lastDailyDay=d.lastDaily;
+      if(typeof d.tutorialSeen==="boolean")tutorialSeen=d.tutorialSeen;
+      if(d.stats&&typeof d.stats==="object"){
+        ["kos","matches","wins"].forEach(function(k){
+          if(isFinite(d.stats[k])&&d.stats[k]>=0)stats[k]=Math.min(999999,Math.floor(d.stats[k]));});
+        if(d.stats.modes&&typeof d.stats.modes==="object")
+          ["classic","teams","turbo","royale","kinghill","coinrush","infected","boss","sumo"].forEach(function(m){
+            if(d.stats.modes[m])stats.modes[m]=true;});
+      }
+      if(d.achievements&&typeof d.achievements==="object")
+        ACHIEVEMENTS.forEach(function(a){if(d.achievements[a.id])achUnlocked[a.id]=true;});
+      if(["auto","high","med","low"].indexOf(d.qualityMode)>=0)qualityMode=d.qualityMode;
     }catch(e){}
   }
   function levelOf(x){return Math.floor(Math.sqrt(Math.max(0,x)/100))+1;}
@@ -456,6 +547,7 @@
     if(db&&lastDailyDay===todayStr()){db.disabled=true;db.textContent="Daily Reward Claimed";}
     var so=document.getElementById("tkSound");
     if(so)so.textContent="Sound: "+(soundOn?"ON":"OFF");
+    updateProfileStats();
   }
   function addXP(n){
     if(!n||n<=0)return;
@@ -535,6 +627,143 @@
       renderSkins();updatePreviewInfo();updateLevelUI();updateUI();saveGame();
     },4350);
   }
+
+  // ---------- v1.2: achievements / stats / tutorial / pause / combo ----------
+  function achCount(){return ACHIEVEMENTS.filter(function(a){return achUnlocked[a.id];}).length;}
+  function updateProfileStats(){
+    var el=document.getElementById("tkProfileStats");
+    if(el)el.textContent="🏆 KOs "+stats.kos+" · Matches "+stats.matches+" · Wins "+stats.wins+
+      " · Achievements "+achCount()+"/"+ACHIEVEMENTS.length;
+  }
+  function renderAchievements(){
+    var list=document.getElementById("tkAchList");if(!list)return;
+    list.innerHTML="";
+    ACHIEVEMENTS.forEach(function(a){
+      var d=document.createElement("div");
+      d.className="tk-ach"+(achUnlocked[a.id]?" unlocked":"");
+      d.innerHTML=(achUnlocked[a.id]?"✅ ":"🔒 ")+a.icon+" <b>"+escapeHtml(a.name)+"</b><small>"+escapeHtml(a.desc)+"</small>";
+      list.appendChild(d);
+    });
+    updateProfileStats();
+  }
+  function showToast(text){
+    var t=document.getElementById("tkToast");if(!t)return;
+    t.textContent=text;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");
+    if(toastTimer)clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){t.classList.remove("show");},3400);
+  }
+  function checkAchievements(){
+    var changed=false;
+    ACHIEVEMENTS.forEach(function(a){
+      if(!achUnlocked[a.id]&&a.test()){
+        achUnlocked[a.id]=true;changed=true;coins+=25;
+        showToast("🏆 Achievement unlocked: "+a.icon+" "+a.name+"  (+25 coins)");
+        beep(1046,.2,"triangle",.055);
+        setTimeout(function(){beep(1319,.28,"triangle",.055);},140);
+      }
+    });
+    if(changed){renderAchievements();renderSkins();saveGame();}
+    else updateProfileStats();
+  }
+  function showHint(){
+    var h=document.getElementById("tkHint");if(!h)return;
+    h.style.display="block";hintUntil=performance.now()+10000;
+    if(hintTimer)clearTimeout(hintTimer);
+    hintTimer=setTimeout(hideHint,10000);
+  }
+  function hideHint(){
+    var h=document.getElementById("tkHint");if(h)h.style.display="none";
+    hintUntil=0;if(hintTimer){clearTimeout(hintTimer);hintTimer=null;}
+  }
+  function renderTutorialStep(){
+    var s=TUTORIAL_STEPS[tutorialStep];
+    document.getElementById("tkTutIcon").textContent=s.icon;
+    document.getElementById("tkTutTitle").textContent=s.title;
+    document.getElementById("tkTutText").textContent=s.text;
+    document.getElementById("tkTutDots").textContent=
+      TUTORIAL_STEPS.map(function(_,i){return i===tutorialStep?"●":"○";}).join("");
+    document.getElementById("tkTutNext").textContent=
+      tutorialStep>=TUTORIAL_STEPS.length-1?"LET'S PLAY! 👑":"NEXT ➤";
+  }
+  function showTutorial(){
+    tutorialActive=true;tutorialStep=0;paused=true;
+    renderTutorialStep();
+    document.getElementById("tkTutorial").classList.add("show");
+  }
+  function finishTutorial(){
+    tutorialActive=false;tutorialSeen=true;paused=false;
+    document.getElementById("tkTutorial").classList.remove("show");
+    saveGame();showHint();
+  }
+  function setPaused(v){
+    if(tutorialActive)return;
+    paused=v;
+    var p=document.getElementById("tkPause");
+    if(v){syncPauseButtons();p.classList.add("show");}
+    else p.classList.remove("show");
+  }
+  function syncPauseButtons(){
+    var sb=document.getElementById("tkPauseSound"),qb=document.getElementById("tkPauseQuality");
+    if(sb)sb.textContent="Sound: "+(soundOn?"ON":"OFF");
+    if(qb)qb.textContent="Quality: "+qualityMode.toUpperCase();
+  }
+  function applyQualityMode(){
+    if(qualityMode==="high")quality=2;
+    else if(qualityMode==="med")quality=1;
+    else if(qualityMode==="low")quality=0;
+    resize();syncPauseButtons();
+  }
+  function registerCombo(victim){
+    var now=gameTime;
+    comboCount=(now-lastComboAt<4)?comboCount+1:1;
+    lastComboAt=now;
+    hideHint();
+    if(comboCount>=2){
+      var c=document.getElementById("tkCombo");
+      if(c){c.textContent="🔥 COMBO x"+comboCount+"!";
+        c.classList.remove("show");void c.offsetWidth;c.classList.add("show");
+        setTimeout(function(){c.classList.remove("show");},1600);}
+      floater(victim.x,victim.y-70,"COMBO x"+comboCount+"!","#ff4d6d");
+      beep(700+comboCount*120,.16,"square",.05);
+    }
+  }
+  function botTaunt(bot,lines){
+    if(!bot||gameTime-lastTauntAt<6)return;
+    lastTauntAt=gameTime;
+    bot.emote=lines[Math.floor(Math.random()*lines.length)];bot.emoteT=2.4;
+  }
+  document.getElementById("tkTutNext").addEventListener("click",function(){
+    ensureAudio();beep(784,.1,"triangle",.05);
+    if(tutorialStep>=TUTORIAL_STEPS.length-1)finishTutorial();
+    else{tutorialStep++;renderTutorialStep();}
+  });
+  document.getElementById("tkTutSkip").addEventListener("click",function(){ensureAudio();finishTutorial();});
+  document.getElementById("tkAchBtn").addEventListener("click",function(){
+    ensureAudio();beep(740,.09,"triangle",.045);renderAchievements();
+    document.getElementById("tkAchPanel").classList.toggle("show");
+  });
+  document.getElementById("tkPauseResume").addEventListener("click",function(){setPaused(false);});
+  document.getElementById("tkPauseRestart").addEventListener("click",function(){
+    document.getElementById("tkPause").classList.remove("show");paused=false;startGame();
+  });
+  document.getElementById("tkPauseQuit").addEventListener("click",function(){
+    document.getElementById("tkPause").classList.remove("show");paused=false;running=false;hideHint();
+    overlay.style.display="flex";dashBtn.style.display="none";
+    document.getElementById("tkFireBtn").style.display="none";
+    document.getElementById("tkSpecialBtn").style.display="none";
+    emotesEl.style.display="none";playBtn.textContent="PLAY";
+    renderSkins();renderChars();renderMissions();renderAchievements();updateLevelUI();
+  });
+  document.getElementById("tkPauseSound").addEventListener("click",function(){
+    ensureAudio();soundOn=!soundOn;syncPauseButtons();updateLevelUI();saveGame();
+    if(soundOn)beep(784,.12,"triangle",.05);
+  });
+  document.getElementById("tkPauseQuality").addEventListener("click",function(){
+    var order=["auto","high","med","low"];
+    qualityMode=order[(order.indexOf(qualityMode)+1)%order.length];
+    applyQualityMode();saveGame();beep(660,.08,"triangle",.045);
+  });
+
   function showAnnouncement(big,small){
     annBig.textContent=big;annSmall.textContent=small||"";
     announceEl.classList.remove("show");void announceEl.offsetWidth;announceEl.classList.add("show");
@@ -629,7 +858,8 @@
   }
   function floater(x,y,text,color){floaters.push({x:x,y:y,text:text,color:color||"#ffd60a",life:1.25});}
   function startGame(){
-    ensureAudio();
+    ensureAudio();paused=false;
+    document.getElementById("tkPause").classList.remove("show");
     missions.forEach(function(m){m.done=false;});
     bestMass=20;resetWorld(false);
     themeKey=validChoice(themeKey,["jungle","desert","snow","lava","beach","candy","city","rainbow","volcano"],"jungle");
@@ -650,6 +880,8 @@
     var objective={classic:"Knock everyone out of the ring",teams:"Lead your team to victory",turbo:"Fast dash, hard hits",royale:"Be the last player alive",kinghill:"Score 100 points on the center hill",coinrush:"Collect the most coins in 2 minutes",infected:"Survive the zombies for 90 seconds",boss:"Knock the BOSS EMPEROR out of the ring",sumo:"3 lives — last one standing in the shrinking ring! No weapons, pure takkar!"}[modeKey];
     showAnnouncement("TAKKAR START!",objective+" · "+THEMES[themeKey].zoneName);
     addFeed("Match started! Knock everyone out of the ring!");
+    stats.matches++;stats.modes[modeKey]=true;comboCount=0;lastComboAt=-99;checkAchievements();saveGame();
+    if(!tutorialSeen)showTutorial();else showHint();
     beep(523,.12,"triangle",.06);setTimeout(function(){beep(659,.12,"triangle",.06);},110);
     setTimeout(function(){beep(784,.18,"triangle",.065);},220);
     updateUI();
@@ -667,7 +899,9 @@
     if(modeKey==="sumo"){e.lives=Math.max(0,(e.lives||3)-1);
       addFeed("<b>"+escapeHtml(e.name)+"</b> lost a life — "+e.lives+" left");}
     ghosts.push({x:e.x,y:e.y,vx:e.vx,vy:e.vy,color:e.color,r:radiusOf(e),life:1,angle:e.angle,style:e.style,name:e.name});
-    burst(e.x,e.y,e.color,36,400,"star");
+    burst(e.x,e.y,e.color,72,520,"star");burst(e.x,e.y,"#ffd60a",30,420,"confetti");
+    shockwaves.push({x:e.x,y:e.y,r:12,max:270,life:.7,color:"#ff4d6d"});
+    shockwaves.push({x:e.x,y:e.y,r:6,max:170,life:.55,color:"#ffd60a"});
     var killer=(e.lastHit&&e.lastHit.alive&&gameTime-e.lastHitTime<5&&e.lastHit!==e)?e.lastHit:null;
     var lootCount=clamp(Math.round(e.mass/4),4,18);
     for(var i=0;i<lootCount;i++){var a=rand(0,Math.PI*2),d=rand(10,95),lx=e.x+Math.cos(a)*d,ly=e.y+Math.sin(a)*d,ld=Math.sqrt(lx*lx+ly*ly);
@@ -676,16 +910,19 @@
       killer.kills++;killer.mass=Math.min(260,killer.mass+6);
       killer.streak=(gameTime-killer.streakTime<7)?killer.streak+1:1;killer.streakTime=gameTime;
       addFeed("<b>"+escapeHtml(killer.name)+"</b> knocked out <b>"+escapeHtml(e.name)+"</b>!");
-      floater(e.x,e.y-30,"KO!","#ff4d6d");
+      floater(e.x,e.y-30,"💥 KO!","#ff4d6d");
       if(killer.isPlayer){
-        coins+=10;addXP(25);killer.matchCoins+=10;burst(e.x,e.y,"#ffd60a",24,380,"confetti");shockwaves.push({x:e.x,y:e.y,r:10,max:150,life:.55,color:"#ffd60a"});shake=Math.max(shake,7);floater(killer.x,killer.y-55,"+10 coins","#ffd60a");
+        stats.kos++;registerCombo(e);hitStopUntil=performance.now()+70;
+        if(Math.random()<.4&&gameTime-lastTauntAt>=6){lastTauntAt=gameTime;
+          floater(e.x,e.y-95,BOT_TAUNTS_DEATH[Math.floor(Math.random()*BOT_TAUNTS_DEATH.length)],"#ffffff");}
+        coins+=10;addXP(25);checkAchievements();killer.matchCoins+=10;burst(e.x,e.y,"#ffd60a",24,380,"confetti");shockwaves.push({x:e.x,y:e.y,r:10,max:150,life:.55,color:"#ffd60a"});shake=Math.max(shake,7);floater(killer.x,killer.y-55,"+10 coins","#ffd60a");
         beep(880,.18,"square",.045);setTimeout(function(){beep(1174,.2,"square",.04);},90);
         if(killer.streak===2)showAnnouncement("DOUBLE KILL!","Keep going, the crown is close");
         if(killer.streak===3)showAnnouncement("TRIPLE KILL!","The whole arena fears you");
         if(killer.streak>=4)showAnnouncement("MONSTER KILL!","You are unstoppable");
         if(revengeName&&e.name===revengeName){coins+=25;showAnnouncement("REVENGE COMPLETE!","+25 bonus coins");revengeName=null;}
         checkMissions();
-      }else if(Math.random()<.35){killer.emote=["GG!","I'm King!","Come on!"][Math.floor(Math.random()*3)];killer.emoteT=2;}
+      }else if(e.isPlayer||Math.random()<.3)botTaunt(killer,BOT_TAUNTS_KO);
     }else addFeed("<b>"+escapeHtml(e.name)+"</b> fell out of the ring!");
     if(e.isPlayer){
       shake=12;beep(196,.35,"sawtooth",.06);
@@ -698,12 +935,12 @@
       if(modeKey==="sumo"&&e.lives>0&&!matchOver){/* respawn handled in update */}
       else setTimeout(function(){if(deathSession===matchSession&&player&&!player.alive){overlay.style.display="flex";dashBtn.style.display="none";document.getElementById("tkFireBtn").style.display="none";document.getElementById("tkSpecialBtn").style.display="none";emotesEl.style.display="none";renderSkins();renderMissions();}},2600);
     }
-    if(e.isBoss&&player&&player.alive)endMatch("BOSS DEFEATED!","The BOSS EMPEROR is out of the ring",120);
+    if(e.isBoss&&player&&player.alive)endMatch("BOSS DEFEATED!","The BOSS EMPEROR is out of the ring",120,true);
     if(modeKey==="royale")checkRoyaleEnd();
     if(modeKey==="sumo"&&!matchOver){
       var contenders=allEntities().filter(function(x){return x.lives>0;});
       if(contenders.length===1&&contenders[0].isPlayer)
-        endMatch("SUMO KING!","Last one standing with "+player.lives+" lives left",100);
+        endMatch("SUMO KING!","Last one standing with "+player.lives+" lives left",100,true);
       else if(e.isPlayer&&e.lives<=0)
         endMatch("ELIMINATED!","Out of lives — "+contenders.length+" fighters remain",10);
       else if(e.isPlayer)
@@ -714,14 +951,16 @@
     if(matchOver||!player)return;
     var alive=allEntities().filter(function(e){return e.alive;});
     if(alive.length===1&&alive[0].isPlayer){
-      matchOver=true;coins+=60;addXP(130);saveGame();showAnnouncement("BATTLE ROYALE KING!","+60 coins, everyone else is out");
+      matchOver=true;coins+=60;stats.wins++;slowMoUntil=performance.now()+1400;addXP(130);checkAchievements();saveGame();showAnnouncement("BATTLE ROYALE KING!","+60 coins, everyone else is out");
       helpEl.innerHTML="You won the Battle Royale! Kills: <b>"+player.kills+"</b> · Coins: <b>"+coins+"</b>";
       playBtn.textContent="ONE MORE MATCH";
       setTimeout(function(){overlay.style.display="flex";dashBtn.style.display="none";document.getElementById("tkFireBtn").style.display="none";document.getElementById("tkSpecialBtn").style.display="none";emotesEl.style.display="none";renderSkins();},2200);
     }
   }
-  function endMatch(title,msg,bonus){
+  function endMatch(title,msg,bonus,isWin){
     if(matchOver)return;matchOver=true;coins+=bonus||0;
+    if(isWin){stats.wins++;slowMoUntil=performance.now()+1400;burst(player?player.x:0,player?player.y:0,"#ffd60a",70,520,"confetti");checkAchievements();}
+    hideHint();
     addXP(30+((bonus||0)>=50?70:0));saveGame();
     showAnnouncement(title,msg+(bonus?" · +"+bonus+" coins":""));
     helpEl.innerHTML="<b>"+escapeHtml(title)+"</b><br>"+escapeHtml(msg)+"<br>Kills: <b>"+(player?player.kills:0)+"</b> · Coins: <b>"+coins+"</b>";
@@ -747,7 +986,7 @@
     if(modeKey==="infected"&&attacker.infected&&!victim.infected){
       victim.infected=true;victim.color="#57cc04";
       if(victim.isPlayer)showAnnouncement("YOU ARE INFECTED!","Now infect everyone else");
-      if(allEntities().every(function(x){return !x.alive||x.infected;}))endMatch("EVERYONE INFECTED!","The zombie team wins",player&&player.infected?70:10);
+      if(allEntities().every(function(x){return !x.alive||x.infected;}))endMatch("EVERYONE INFECTED!","The zombie team wins",player&&player.infected?70:10,!!(player&&player.infected));
     }
   }
   function fireWeapon(e){
@@ -839,6 +1078,10 @@
   canvas.addEventListener("pointerleave",function(){pointer.active=false;});
   window.addEventListener("keydown",function(e){
     keys[e.key.toLowerCase()]=true;
+    if((e.key==="Escape"||e.key.toLowerCase()==="p")&&running&&overlay.style.display==="none"&&!tutorialActive){
+      setPaused(!paused);return;
+    }
+    if(paused)return;
     if(e.key===" "){e.preventDefault();doDash(player);}
     if(e.key.toLowerCase()==="f")fireWeapon(player);
     if(e.key.toLowerCase()==="q"||e.key.toLowerCase()==="e")useSpecial(player);
@@ -944,12 +1187,13 @@
     if(modeTimer>0&&!matchOver){
       modeTimer-=dt;
       if(modeTimer<=0){
-        if(modeKey==="coinrush")endMatch("COIN RUSH OVER!","You collected "+(player?player.matchCoins:0)+" match coins",(player?player.matchCoins:0));
-        else if(modeKey==="infected"){if(player&&!player.infected)endMatch("YOU SURVIVED!","The zombies could not catch you",70);else endMatch("ZOMBIES WIN!","Run faster next time",10);}
+        if(modeKey==="coinrush"){var topCoins=allEntities().every(function(x){return !player||x.matchCoins<=player.matchCoins;});
+          endMatch(topCoins?"COIN RUSH KING!":"COIN RUSH OVER!","You collected "+(player?player.matchCoins:0)+" match coins",(player?player.matchCoins:0),topCoins);}
+        else if(modeKey==="infected"){if(player&&!player.infected)endMatch("YOU SURVIVED!","The zombies could not catch you",70,true);else endMatch("ZOMBIES WIN!","Run faster next time",10);}
         else if(modeKey==="kinghill")endMatch("KING OF THE HILL OVER!","Your hill points: "+Math.floor(player?player.hill:0),Math.floor(player?player.hill/2:0));
         else if(modeKey==="sumo"){
           var ranked=allEntities().slice().sort(function(a,b){return (b.lives-a.lives)||(b.kills-a.kills)||(b.mass-a.mass);});
-          if(ranked[0]&&ranked[0].isPlayer)endMatch("SUMO KING!","Time up — you top the ring",100);
+          if(ranked[0]&&ranked[0].isPlayer)endMatch("SUMO KING!","Time up — you top the ring",100,true);
           else endMatch("SUMO OVER!",(ranked[0]?ranked[0].name:"Nobody")+" wins the ring",10);
         }
       }
@@ -959,7 +1203,7 @@
         if(e.alive&&Math.sqrt(e.x*e.x+e.y*e.y)<235){e.hill+=dt*4;
           if(e.isPlayer&&Math.random()<.25)particles.push({x:e.x+rand(-30,30),y:e.y+rand(-30,30),vx:0,vy:-70,life:.6,max:.6,color:"#ffd60a",r:4,shape:"star",rot:0});}
       });
-      if(player&&player.hill>=100)endMatch("KING OF THE HILL!","You scored 100 points",80);
+      if(player&&player.hill>=100)endMatch("KING OF THE HILL!","You scored 100 points",80,true);
       else{var hb=bots.filter(function(b){return b.hill>=100;})[0];if(hb)endMatch("HILL LOST",hb.name+" reached 100 points first",10);}
     }
     var cycle=modeKey==="royale"?42:60,phase=gameTime%cycle,shrinkStart=cycle-20;
@@ -1125,7 +1369,7 @@
     for(var si=shockwaves.length-1;si>=0;si--){var sw=shockwaves[si];sw.life-=dt;sw.r+=(sw.max-sw.r)*dt*7;if(sw.life<=0)shockwaves.splice(si,1);}
     for(var ai=afterimages.length-1;ai>=0;ai--){afterimages[ai].life-=dt;if(afterimages[ai].life<=0)afterimages.splice(ai,1);}
     feed=feed.filter(function(f){return gameTime-f.time<6;});
-    uiTimer-=dt;if(uiTimer<=0){uiTimer=.25;updateUI();checkMissions();}
+    uiTimer-=dt;if(uiTimer<=0){uiTimer=.25;updateUI();checkMissions();checkAchievements();}
     shake=Math.max(0,shake-42*dt);
   }
   function applyDashHit(attacker,victim,nx,ny){
@@ -1136,7 +1380,7 @@
       victim.infected=true;victim.color="#57cc04";burst(victim.x,victim.y,"#57cc04",30,360,"star");
       if(victim.isPlayer)showAnnouncement("YOU ARE INFECTED!","Now infect everyone else");
       else if(attacker.isPlayer)showAnnouncement("ONE MORE INFECTED!","The zombie team is growing");
-      if(allEntities().every(function(x){return !x.alive||x.infected;}))endMatch("EVERYONE INFECTED!","The zombie team wins",player&&player.infected?70:10);
+      if(allEntities().every(function(x){return !x.alive||x.infected;}))endMatch("EVERYONE INFECTED!","The zombie team wins",player&&player.infected?70:10,!!(player&&player.infected));
     }
     var push=(310+attacker.mass*2.25)*(attacker.mass/(attacker.mass+victim.mass))*(victim.shield?.28:1)*((attacker.char&&attacker.char.power)||1);
     victim.vx+=nx*push;victim.vy+=ny*push;victim.lastHit=attacker;victim.lastHitTime=gameTime;victim.flash=.28;
@@ -1144,6 +1388,7 @@
     if(victim.shield){victim.shield=false;burst(victim.x,victim.y,"#4cc9f0",22,300,"star");}
     if(victim.isPlayer){shake=Math.max(shake,7);beep(160,.14,"square",.04);}
     if(attacker.isPlayer)beep(520,.09,"square",.035);
+    if((attacker.isPlayer||victim.isPlayer)&&push>420)hitStopUntil=performance.now()+45;
     attacker.dashing=0;
   }
   function score(e){return Math.round(e.mass+e.kills*35+(modeKey==="sumo"?(e.lives||0)*50:0));}
@@ -1183,7 +1428,9 @@
   function draw(){
     ctx.setTransform(DPR,0,0,DPR,0,0);
     var th=THEMES[themeKey];
-    ctx.fillStyle=th.outside;ctx.fillRect(0,0,W,H);
+    var bgGrad=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.18,W/2,H/2,Math.max(W,H)*.78);
+    bgGrad.addColorStop(0,shade(th.outside,26));bgGrad.addColorStop(.62,th.outside);bgGrad.addColorStop(1,shade(th.outside,-42));
+    ctx.fillStyle=bgGrad;ctx.fillRect(0,0,W,H);
     var camTarget=(player&&!player.alive&&spectateTarget&&spectateTarget.alive)?spectateTarget:player;
     var camX=camTarget?camTarget.x:0,camY=camTarget?camTarget.y:0;
     var baseScale=clamp(Math.min(W,H)/780,.52,1.02);
@@ -1195,7 +1442,7 @@
     ctx.fillStyle="rgba(0,0,0,.14)";
     for(var oi=0;oi<decor.length;oi+=3){var od=decor[oi];ctx.beginPath();ctx.arc(sx(od.x*1.35),sy(od.y*1.35),od.r*zoom,0,Math.PI*2);ctx.fill();}
     var grad=ctx.createRadialGradient(sx(0),sy(0),80,sx(0),sy(0),arenaR*zoom);
-    grad.addColorStop(0,th.g1);grad.addColorStop(1,th.g2);
+    grad.addColorStop(0,shade(th.g1,18));grad.addColorStop(.55,th.g1);grad.addColorStop(1,th.g2);
     ctx.beginPath();ctx.arc(sx(0),sy(0),arenaR*zoom,0,Math.PI*2);ctx.fillStyle=grad;ctx.fill();
     ctx.save();ctx.clip();
     var viewL=camX-W/2/zoom-240,viewR=camX+W/2/zoom+240,viewT=camY-H/2/zoom-240,viewB=camY+H/2/zoom+240;
@@ -1281,8 +1528,15 @@
     });
     ctx.restore();
     // Arena border: wooden fence / ice / lava rocks
+    var glowPulse=.72+Math.sin(gameTime*3.2)*.28;
+    ctx.beginPath();ctx.arc(sx(0),sy(0),arenaR*zoom,0,Math.PI*2);
+    ctx.strokeStyle=th.border;ctx.globalAlpha=.34*glowPulse;ctx.lineWidth=26;
+    ctx.shadowColor=th.border;ctx.shadowBlur=quality===2?30:0;ctx.stroke();
+    ctx.globalAlpha=1;ctx.shadowBlur=0;
     ctx.beginPath();ctx.arc(sx(0),sy(0),arenaR*zoom,0,Math.PI*2);
     ctx.strokeStyle=th.border;ctx.lineWidth=10;ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=quality===2?12:0;ctx.stroke();ctx.shadowBlur=0;
+    ctx.beginPath();ctx.arc(sx(0),sy(0),(arenaR-9)*zoom,0,Math.PI*2);
+    ctx.strokeStyle="rgba(255,255,255,"+(.5+.3*glowPulse)+")";ctx.lineWidth=3;ctx.stroke();
     for(var di=0;di<72;di++){
       var da=di/72*Math.PI*2,dx=Math.cos(da)*(arenaR-16),dy=Math.sin(da)*(arenaR-16);
       ctx.save();ctx.translate(sx(dx),sy(dy));ctx.rotate(da+Math.PI/2);
@@ -1327,6 +1581,23 @@
       ctx.lineWidth=4;ctx.strokeStyle="rgba(0,0,0,.65)";ctx.strokeText(f.text,sx(f.x),sy(f.y));
       ctx.fillStyle=f.color;ctx.fillText(f.text,sx(f.x),sy(f.y));ctx.globalAlpha=1;
     });
+    if(hintUntil>performance.now()&&running&&player&&player.alive){
+      var foe=null,foeD=1e12;
+      allEntities().forEach(function(e){if(e!==player&&e.alive){var dd=dist2(player.x,player.y,e.x,e.y);if(dd<foeD){foeD=dd;foe=e;}}});
+      if(foe){
+        var ha=Math.atan2(foe.y-player.y,foe.x-player.x),hp=1+Math.sin(gameTime*7)*.22;
+        var hx=sx(player.x)+Math.cos(ha)*(radiusOf(player)*zoom+34*hp);
+        var hy=sy(player.y)+Math.sin(ha)*(radiusOf(player)*zoom+34*hp);
+        ctx.save();ctx.translate(hx,hy);ctx.rotate(ha);ctx.scale(hp,hp);
+        ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(-12,-13);ctx.lineTo(-5,0);ctx.lineTo(-12,13);ctx.closePath();
+        ctx.fillStyle="#ffd60a";ctx.strokeStyle="rgba(90,50,0,.85)";ctx.lineWidth=3;ctx.fill();ctx.stroke();ctx.restore();
+      }
+    }
+    if(quality>=1){
+      var vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,Math.max(W,H)*.75);
+      vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(8,2,24,.4)");
+      ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+    }
     drawMinimap();
   }
   function drawDecor(d,sx,sy,zoom){
@@ -1457,7 +1728,8 @@
     var spawnScale=e.spawnT>0?1-Math.pow(e.spawnT/.45,2)*.75:1;
     var bounce=1+Math.sin(gameTime*7+e.blink)*.025;
     r*=spawnScale*bounce;
-    ctx.beginPath();ctx.ellipse(x,y+r*.85,r*.9,r*.28,0,0,Math.PI*2);ctx.fillStyle="rgba(0,0,0,.3)";ctx.fill();
+    ctx.beginPath();ctx.ellipse(x+3,y+r*.92,r*1.02,r*.34,0,0,Math.PI*2);ctx.fillStyle="rgba(0,0,0,.16)";ctx.fill();
+    ctx.beginPath();ctx.ellipse(x,y+r*.85,r*.88,r*.27,0,0,Math.PI*2);ctx.fillStyle="rgba(0,0,0,.3)";ctx.fill();
     if(modeKey==="teams"&&e.team!==-1){
       ctx.beginPath();ctx.arc(x,y,r+8,0,Math.PI*2);
       ctx.strokeStyle=e.team===0?"rgba(255,60,80,.9)":"rgba(60,140,255,.9)";ctx.lineWidth=4;ctx.setLineDash([10,7]);
@@ -1481,7 +1753,8 @@
         ctx.beginPath();ctx.arc(w[0]*r,w[1]*r,r*.27,0,Math.PI*2);ctx.fill();});
       var tg=ctx.createLinearGradient(-r,-r,r,r);tg.addColorStop(0,"#ffffff");tg.addColorStop(.3,e.color);tg.addColorStop(1,shade(e.color,-45));
       roundRect(-r*1.02,-r*.88,r*2.04,r*1.76,r*.34);ctx.fillStyle=tg;ctx.fill();
-      ctx.lineWidth=e.isPlayer?5:3;ctx.strokeStyle=e.isPlayer?"#fff":"rgba(0,0,0,.4)";ctx.stroke();
+      ctx.lineWidth=e.isPlayer?7:5;ctx.strokeStyle="rgba(24,10,36,.62)";ctx.stroke();
+      ctx.lineWidth=e.isPlayer?3.5:2;ctx.strokeStyle=e.isPlayer?"#fff":"rgba(255,255,255,.55)";ctx.stroke();
       ctx.strokeStyle="#ffd60a";ctx.lineWidth=r*.11;
       ctx.beginPath();ctx.moveTo(-r*.82,-r*.55);ctx.lineTo(r*.82,-r*.55);ctx.moveTo(-r*.82,r*.55);ctx.lineTo(r*.82,r*.55);ctx.stroke();
       ctx.fillStyle="#4cc9f0";roundRect(r*.28,-r*.58,r*.52,r*1.16,r*.16);ctx.fill();
@@ -1491,7 +1764,8 @@
       var g=ctx.createRadialGradient(-r*.35,-r*.4,r*.12,0,0,r);
       g.addColorStop(0,"#ffffff");g.addColorStop(.3,e.skin?e.skin.c1:e.color);g.addColorStop(1,shade(e.skin?e.skin.c2:e.color,-25));
       ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
-      ctx.lineWidth=e.isPlayer?5:3;ctx.strokeStyle=e.isPlayer?"#fff":"rgba(0,0,0,.35)";ctx.stroke();
+      ctx.lineWidth=e.isPlayer?7:5;ctx.strokeStyle="rgba(24,10,36,.62)";ctx.stroke();
+      ctx.lineWidth=e.isPlayer?3.5:2;ctx.strokeStyle=e.isPlayer?"#fff":"rgba(255,255,255,.55)";ctx.stroke();
       ctx.beginPath();ctx.arc(0,0,r*.68,gameTime*1.4,gameTime*1.4+Math.PI*1.65);
       ctx.strokeStyle="rgba(255,255,255,.6)";ctx.lineWidth=Math.max(2,r*.09);ctx.stroke();
     }
@@ -1650,9 +1924,14 @@
     qualityTimer+=dtReal;
     if(qualityTimer>2){
       qualityTimer=0;
-      if(fps<52&&quality>0){quality--;resize();}
-      else if(fps>59&&quality<2){quality++;resize();}
+      if(qualityMode==="auto"){
+        if(fps<52&&quality>0){quality--;resize();}
+        else if(fps>59&&quality<2){quality++;resize();}
+      }
     }
+    if(paused){accumulator=0;draw();drawPreview();return;}
+    if(performance.now()<hitStopUntil){accumulator=0;draw();drawPreview();return;}
+    if(performance.now()<slowMoUntil)dtReal*=.35;
     if(running){
       accumulator+=dtReal;
       var step=1/60,steps=0;
@@ -1663,7 +1942,7 @@
   }
   resetWorld(false);
   player=makeEntity("Boss",selectedColor,true,-1);player.x=0;player.y=0;lifeStart=0;ENTITIES=[player].concat(bots);
-  updateUI();renderMissions();updateLevelUI();buildWheel();
+  updateUI();renderMissions();updateLevelUI();buildWheel();renderAchievements();applyQualityMode();
   requestAnimationFrame(loop);
 })();
 </script>

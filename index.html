@@ -68,6 +68,31 @@
   #wheel span{position:absolute;left:50%;top:50%;font-weight:900;color:#fff;font-size:15px;text-shadow:0 2px 5px rgba(0,0,0,.65);transform-origin:0 0;white-space:nowrap}
   .hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffb020 72%);border:4px solid #fff;color:#5b2b00;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px}
   #spinResult{min-height:26px;font-size:18px;font-weight:900;color:#fff;margin:8px 0}
+
+  /* v1.2: tutorial, settings, toast, combo, hint, achievements */
+  #combo{position:absolute;top:15%;left:50%;transform:translateX(-50%);z-index:8;display:none;font-size:34px;font-weight:900;color:#ff4d6d;text-shadow:0 3px 0 rgba(0,0,0,.3),0 8px 26px rgba(0,0,0,.55);pointer-events:none}
+  #combo.show{display:block;animation:combopop .45s ease}
+  @keyframes combopop{0%{transform:translateX(-50%) scale(.5) rotate(-4deg)}60%{transform:translateX(-50%) scale(1.25) rotate(2deg)}100%{transform:translateX(-50%) scale(1)}}
+  #hint{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:8;display:none;background:rgba(20,16,48,.85);border:2px solid #ffd60a;font-weight:900;font-size:15px;padding:10px 18px;border-radius:99px;pointer-events:none;white-space:nowrap;animation:hintpulse 1s ease-in-out infinite}
+  @keyframes hintpulse{0%,100%{transform:translateX(-50%) scale(1);box-shadow:0 0 0 0 rgba(255,214,10,.55)}50%{transform:translateX(-50%) scale(1.06);box-shadow:0 0 0 12px rgba(255,214,10,0)}}
+  #toast{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:30;display:none;background:linear-gradient(90deg,#7209b7,#f72585);border:2px solid #ffd166;font-weight:900;font-size:15px;padding:12px 20px;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.5);text-align:center;max-width:92%}
+  #toast.show{display:block}
+  .modal{position:absolute;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(10,4,32,.72);padding:14px}
+  .modal.show{display:flex}
+  .modalcard{text-align:center;background:linear-gradient(160deg,#3b1470,#701c57);border:2px solid #ffd166;border-radius:24px;padding:22px 24px;box-shadow:0 24px 70px rgba(0,0,0,.6);width:min(430px,96%)}
+  .modalcard h2{margin:0 0 8px;color:#ffd60a;font-size:27px}
+  .modalcard p{font-size:16px;line-height:1.55;margin:6px 0 14px}
+  .tuticon{font-size:52px;line-height:1.1}
+  .tutdots{color:#ffd166;font-size:15px;letter-spacing:5px;margin:4px 0 12px}
+  .modalcard .bigbtn{width:100%;margin-top:8px;font-size:15px;padding:13px 8px;background:rgba(255,255,255,.14)}
+  #profileStats{margin-top:8px;font-size:12.5px;font-weight:800;color:#ffe9a8;text-align:center}
+  #achBtn{width:100%;margin-top:9px;padding:11px;border:2px solid rgba(255,209,102,.8);border-radius:13px;background:rgba(255,209,102,.16);color:#ffd166;font-size:14px;font-weight:900;cursor:pointer}
+  #achPanel{display:none;text-align:left;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:13px;padding:10px 12px;font-size:13px;line-height:1.5;margin-top:9px}
+  #achPanel.show{display:block}
+  .ach{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.1);opacity:.55}
+  .ach:last-child{border-bottom:0}
+  .ach.unlocked{opacity:1;color:#ffe9a8}
+  .ach small{display:block;color:#cfc8f5;font-size:11.5px}
   @media(max-width:560px){#logo{font-size:42px}.grid{grid-template-columns:1fr}#board{min-width:132px}#board div{font-size:12px}#emotes{bottom:118px}}
 </style>
 </head>
@@ -79,6 +104,9 @@
   <div class="panel" id="hud"><b>TAKKAR.IO ONLINE</b><div id="stats">Connecting…</div></div>
   <div class="panel" id="board"><h3>LEADERBOARD</h3><div id="boardRows"></div></div>
   <div id="fps">60 FPS</div>
+  <div id="combo"></div>
+  <div id="hint">➤ Dash into a rival near the edge to knock them out!</div>
+  <div id="toast"></div>
   <div id="feed"></div>
   <div id="emotes">
     <button data-e="Hello!">Hello!</button><button data-e="GG!">GG!</button>
@@ -97,6 +125,9 @@
         <div class="xpbar"><div class="xpfill" id="xpFill"></div></div>
         <div class="xptext" id="xpText">0 XP</div>
       </div>
+      <div id="profileStats">🏆 KOs 0 · Matches 0 · Wins 0 · Achievements 0/10</div>
+      <button id="achBtn">🏆 ACHIEVEMENTS</button>
+      <div id="achPanel"><div id="achList"></div></div>
       <button id="spinBtn">🎡 DAILY SPIN — FREE!</button>
       <button id="soundBtn">🔊 Sound: ON</button>
       <div class="grid">
@@ -152,6 +183,26 @@
       The server runs the game, so nobody can cheat their speed, mass or coins.<br><a href="/privacy" style="color:#ffd166">Privacy Policy</a></div>
     </div>
   </div>
+  <div class="modal" id="tutorial">
+    <div class="modalcard">
+      <div class="tuticon" id="tutIcon">🖱️</div>
+      <h2 id="tutTitle">Move!</h2>
+      <p id="tutText">Move your mouse (or drag the joystick) and your fighter follows. Collect glowing orbs to grow bigger and stronger.</p>
+      <div class="tutdots" id="tutDots">●○○</div>
+      <button class="bigbtn" id="tutNext" style="background:linear-gradient(90deg,#ffb020,#ff4d6d);font-size:17px">NEXT ➤</button>
+      <button class="bigbtn" id="tutSkip">Skip tutorial</button>
+    </div>
+  </div>
+  <div class="modal" id="settings">
+    <div class="modalcard">
+      <h2>⚙ SETTINGS</h2>
+      <p>The match keeps running on the server while you are here.</p>
+      <button class="bigbtn" id="setResume" style="background:linear-gradient(90deg,#06d6a0,#118ab2);font-size:17px">▶ BACK TO GAME</button>
+      <button class="bigbtn" id="setSound">Sound: ON</button>
+      <button class="bigbtn" id="setQuality">Quality: AUTO</button>
+      <button class="bigbtn" id="setQuit">🏠 QUIT TO LOBBY</button>
+    </div>
+  </div>
   <div id="spinWrap">
     <div class="spincard">
       <h2>🎡 DAILY SPIN</h2>
@@ -199,6 +250,31 @@ addEventListener('resize', resize); resize();
 // ---------- Audio, save, level, daily spin (v1.1, cosmetic/local only) ----------
 let audioCtx = null, soundOn = true, musicStep = 0, musicTimer = null;
 let coins = 600, xp = 0, lastSpinDay = '', spinRotation = 0, spinning = false;
+// v1.2 client state (cosmetic/local only; server stays authoritative)
+let tutorialSeen = false, tutorialStep = 0, hintUntil = 0, hintTimer = null;
+let stats = { kos:0, matches:0, wins:0, modes:{} };
+let achUnlocked = {}, qualityMode = 'auto';
+let comboCount = 0, lastComboAt = 0, hitStopUntil = 0, lastTauntAt = 0, toastTimer = null;
+let bestMassSeen = 0, tauntBubbles = [];
+const ACHIEVEMENTS = [
+  {id:'first_ko',icon:'💥',name:'First Takkar!',desc:'Knock out your first rival',test:() => stats.kos >= 1},
+  {id:'ko10',icon:'🥊',name:'KO Machine',desc:'10 total knockouts',test:() => stats.kos >= 10},
+  {id:'ko50',icon:'👑',name:'Arena Legend',desc:'50 total knockouts',test:() => stats.kos >= 50},
+  {id:'win1',icon:'🏆',name:'First Crown',desc:'Win a match',test:() => stats.wins >= 1},
+  {id:'win5',icon:'⭐',name:'Five Crowns',desc:'Win 5 matches',test:() => stats.wins >= 5},
+  {id:'level5',icon:'🚀',name:'Rising Star',desc:'Reach Level 5',test:() => levelOf(xp) >= 5},
+  {id:'combo3',icon:'🔥',name:'Combo King',desc:'Land a x3 KO combo',test:() => comboCount >= 3},
+  {id:'mass100',icon:'🦍',name:'Heavyweight',desc:'Reach 100 mass in a match',test:() => bestMassSeen >= 100},
+  {id:'matches10',icon:'🎮',name:'Regular',desc:'Play 10 matches',test:() => stats.matches >= 10},
+  {id:'modes5',icon:'🧭',name:'Explorer',desc:'Play 5 different modes',test:() => Object.keys(stats.modes).length >= 5}
+];
+const TUTORIAL_STEPS = [
+  {icon:'🖱️',title:'Move!',text:'Move your mouse (or drag the joystick) and your fighter follows. Collect glowing orbs to grow bigger and stronger.'},
+  {icon:'💨',title:'Dash into rivals!',text:'Press SPACE or click (DASH button on mobile) to charge. A fast dash sends rivals flying — bigger fighters hit harder.'},
+  {icon:'👑',title:'Knock them out!',text:'Push everyone out of the ring to score KOs and take the crown. Watch the shrinking ring, and use F for your weapon and Q for your special!'}
+];
+const BOT_TAUNTS_KO = ['Too slow!','Out you go!','Ring is mine!','Nice try!','Takkar! 💥'];
+const BOT_TAUNTS_DEATH = ['Ouch! My crown!',"I'll be back!",'That was luck!','Nooo!','GG, King!'];
 const SAVE_KEY = 'takkar_save_v1';
 const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 function loadSave(){
@@ -210,6 +286,17 @@ function loadSave(){
     if (typeof d.soundOn === 'boolean') soundOn = d.soundOn;
     if (typeof d.lastSpin === 'string') lastSpinDay = d.lastSpin;
     if (isFinite(d.skin)) { $('skin').value = Math.max(1, Math.min(100, Math.floor(d.skin) + 1)); updateSkinPreview(); }
+    if (typeof d.tutorialSeen === 'boolean') tutorialSeen = d.tutorialSeen;
+    if (d.stats && typeof d.stats === 'object') {
+      for (const k of ['kos','matches','wins'])
+        if (isFinite(d.stats[k]) && d.stats[k] >= 0) stats[k] = Math.min(999999, Math.floor(d.stats[k]));
+      if (d.stats.modes && typeof d.stats.modes === 'object')
+        for (const m of ['classic','teams','turbo','royale','kinghill','coinrush','infected','boss','sumo'])
+          if (d.stats.modes[m]) stats.modes[m] = true;
+    }
+    if (d.achievements && typeof d.achievements === 'object')
+      for (const a of ACHIEVEMENTS) if (d.achievements[a.id]) achUnlocked[a.id] = true;
+    if (['auto','high','med','low'].includes(d.qualityMode)) qualityMode = d.qualityMode;
   } catch(e){}
 }
 function saveGame(){
@@ -217,6 +304,8 @@ function saveGame(){
     let prev = {};
     try { prev = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') || {}; } catch(e){}
     prev.coins = coins; prev.xp = xp; prev.soundOn = soundOn; prev.lastSpin = lastSpinDay;
+    prev.tutorialSeen = tutorialSeen; prev.stats = stats;
+    prev.achievements = achUnlocked; prev.qualityMode = qualityMode;
     prev.skin = Number($('skin').value) - 1;
     localStorage.setItem(SAVE_KEY, JSON.stringify(prev));
   } catch(e){}
@@ -233,6 +322,7 @@ function updateLevelUI(){
   $('spinBtn').disabled = done;
   $('spinBtn').textContent = done ? '🎡 Daily Spin — come back tomorrow!' : '🎡 DAILY SPIN — FREE!';
   $('soundBtn').textContent = soundOn ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+  if (typeof updateProfileStats === 'function') updateProfileStats();
 }
 function addXP(n){
   if (!n || n <= 0) return;
@@ -336,7 +426,125 @@ $('spinBtn').onclick = () => {
 };
 $('spinGo').onclick = doSpin;
 $('spinClose').onclick = () => $('spinWrap').classList.remove('show');
-loadSave(); buildWheel(); updateLevelUI();
+
+// ---------- v1.2: achievements / tutorial / settings / combo / taunts ----------
+const achCount = () => ACHIEVEMENTS.filter(a => achUnlocked[a.id]).length;
+function updateProfileStats(){
+  $('profileStats').textContent = '🏆 KOs ' + stats.kos + ' · Matches ' + stats.matches +
+    ' · Wins ' + stats.wins + ' · Achievements ' + achCount() + '/' + ACHIEVEMENTS.length;
+}
+function renderAchievements(){
+  const list = $('achList'); list.textContent = '';
+  for (const a of ACHIEVEMENTS) {
+    const d = document.createElement('div');
+    d.className = 'ach' + (achUnlocked[a.id] ? ' unlocked' : '');
+    const head = document.createElement('b');
+    head.textContent = (achUnlocked[a.id] ? '✅ ' : '🔒 ') + a.icon + ' ' + a.name;
+    const small = document.createElement('small'); small.textContent = a.desc;
+    d.appendChild(head); d.appendChild(small); list.appendChild(d);
+  }
+  updateProfileStats();
+}
+function showToast(text){
+  const t = $('toast'); t.textContent = text;
+  t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3400);
+}
+function checkAchievements(){
+  let changed = false;
+  for (const a of ACHIEVEMENTS) {
+    if (!achUnlocked[a.id] && a.test()) {
+      achUnlocked[a.id] = true; changed = true; coins += 25;
+      showToast('🏆 Achievement unlocked: ' + a.icon + ' ' + a.name + '  (+25 coins)');
+      sfx('win');
+    }
+  }
+  if (changed) { renderAchievements(); updateLevelUI(); saveGame(); }
+  else updateProfileStats();
+}
+function showHint(){
+  $('hint').style.display = 'block'; hintUntil = performance.now() + 10000;
+  clearTimeout(hintTimer); hintTimer = setTimeout(hideHint, 10000);
+}
+function hideHint(){ $('hint').style.display = 'none'; hintUntil = 0; clearTimeout(hintTimer); }
+function renderTutorialStep(){
+  const s = TUTORIAL_STEPS[tutorialStep];
+  $('tutIcon').textContent = s.icon;
+  $('tutTitle').textContent = s.title;
+  $('tutText').textContent = s.text;
+  $('tutDots').textContent = TUTORIAL_STEPS.map((_, i) => i === tutorialStep ? '●' : '○').join('');
+  $('tutNext').textContent = tutorialStep >= TUTORIAL_STEPS.length - 1 ? "LET'S PLAY! 👑" : 'NEXT ➤';
+}
+function showTutorial(){
+  tutorialStep = 0; renderTutorialStep();
+  $('tutorial').classList.add('show');
+}
+function finishTutorial(){
+  tutorialSeen = true;
+  $('tutorial').classList.remove('show');
+  saveGame(); showHint();
+}
+$('tutNext').onclick = () => {
+  ensureAudio(); sfx('click');
+  if (tutorialStep >= TUTORIAL_STEPS.length - 1) finishTutorial();
+  else { tutorialStep++; renderTutorialStep(); }
+};
+$('tutSkip').onclick = () => { ensureAudio(); finishTutorial(); };
+$('achBtn').onclick = () => {
+  ensureAudio(); sfx('click'); renderAchievements();
+  $('achPanel').classList.toggle('show');
+};
+function syncSettingsButtons(){
+  $('setSound').textContent = 'Sound: ' + (soundOn ? 'ON' : 'OFF');
+  $('setQuality').textContent = 'Quality: ' + qualityMode.toUpperCase();
+}
+function applyQualityMode(){
+  if (qualityMode === 'high') quality = 2;
+  else if (qualityMode === 'med') quality = 1;
+  else if (qualityMode === 'low') quality = 0;
+  resize(); syncSettingsButtons();
+}
+$('setResume').onclick = () => $('settings').classList.remove('show');
+$('setSound').onclick = () => {
+  ensureAudio(); soundOn = !soundOn; syncSettingsButtons(); updateLevelUI(); saveGame();
+  if (soundOn) sfx('click');
+};
+$('setQuality').onclick = () => {
+  const order = ['auto','high','med','low'];
+  qualityMode = order[(order.indexOf(qualityMode) + 1) % order.length];
+  applyQualityMode(); saveGame(); sfx('click');
+};
+$('setQuit').onclick = () => {
+  $('settings').classList.remove('show'); hideHint();
+  if (ws) { try { ws.close(); } catch(e){} ws = null; }
+  myId = null; state = null; prevState = null;
+  $('overlay').style.display = 'flex';
+  $('status').textContent = 'You left the match. Create or join a party to play again.';
+  for (const id of ['dashBtn','fireBtn','specialBtn']) $(id).style.display = 'none';
+  $('emotes').style.display = 'none';
+  renderAchievements(); updateLevelUI();
+};
+function registerCombo(){
+  const now = performance.now();
+  comboCount = (now - lastComboAt < 4000) ? comboCount + 1 : 1;
+  lastComboAt = now;
+  hideHint();
+  if (comboCount >= 2) {
+    const c = $('combo');
+    c.textContent = '🔥 COMBO x' + comboCount + '!';
+    c.classList.remove('show'); void c.offsetWidth; c.classList.add('show');
+    setTimeout(() => c.classList.remove('show'), 1600);
+    beep(700 + comboCount * 120, .16, 'square', .05);
+  }
+}
+function botTaunt(x, y, lines){
+  const now = performance.now();
+  if (now - lastTauntAt < 6000) return;
+  lastTauntAt = now;
+  tauntBubbles.push({ x, y, text: lines[Math.floor(Math.random() * lines.length)], until: now + 2400 });
+}
+loadSave(); buildWheel(); updateLevelUI(); renderAchievements(); applyQualityMode();
 
 // ---------- Networking ----------
 let ws = null, myId = null, state = null, prevState = null, stateAt = 0, prevStateAt = 0;
@@ -366,21 +574,44 @@ function connect(action, code){
       $('emotes').style.display = 'flex';
       announce('PARTY ' + partyCode, 2200);
       sfx('join');
+      stats.matches++; stats.modes[$('mode').value] = true;
+      comboCount = 0; lastComboAt = 0; bestMassSeen = 0;
+      checkAchievements(); saveGame();
+      if (!tutorialSeen) showTutorial(); else showHint();
     } else if (msg.type === 'state') {
       prevState = state; prevStateAt = stateAt;
       state = msg; stateAt = performance.now();
       for (const ev2 of msg.events || []) {
         if (ev2.t === 'ko') {
-          burst(ev2.x, ev2.y, '#ffd60a', 26);
-          if (ev2.victimId === myId) sfx('death');
-          else if (ev2.killerId === myId) { sfx('kill'); coins += 10; addXP(25); }
+          burst(ev2.x, ev2.y, '#ff4d6d', 46);
+          burst(ev2.x, ev2.y, '#ffd60a', 30);
+          shockwaves.push({ x:ev2.x, y:ev2.y, r:12, max:270, life:.7 });
+          shockwaves.push({ x:ev2.x, y:ev2.y, r:6, max:170, life:.55 });
+          const killerEnt = msg.entities.find(e => e.id === ev2.killerId);
+          const victimEnt = msg.entities.find(e => e.id === ev2.victimId);
+          if (ev2.victimId === myId) {
+            sfx('death'); hitStopUntil = performance.now() + 60;
+            if (killerEnt && killerEnt.isBot) botTaunt(killerEnt.x, killerEnt.y, BOT_TAUNTS_KO);
+          } else if (ev2.killerId === myId) {
+            sfx('kill'); coins += 10; addXP(25);
+            stats.kos++; registerCombo(); hitStopUntil = performance.now() + 70;
+            if (victimEnt && victimEnt.isBot && Math.random() < .4)
+              botTaunt(ev2.x, ev2.y, BOT_TAUNTS_DEATH);
+            checkAchievements(); saveGame();
+          } else if (killerEnt && killerEnt.isBot && Math.random() < .25) {
+            botTaunt(killerEnt.x, killerEnt.y, BOT_TAUNTS_KO);
+          }
         }
         if (ev2.t === 'hit') { burst(ev2.x, ev2.y, '#ffffff', 8); if (ev2.victimId === myId) sfx('hit'); }
         if (ev2.t === 'shock') shockwaves.push({ x:ev2.x, y:ev2.y, r:20, max:ev2.r, life:.55 });
         if (ev2.t === 'announce') {
           announce(ev2.text, 3200);
           const meNow = msg.entities.find(e => e.id === myId);
-          if (meNow && ev2.text.indexOf(meNow.name) === 0) { sfx('win'); coins += 60; addXP(100); }
+          if (meNow && ev2.text.indexOf(meNow.name) === 0) {
+            sfx('win'); coins += 60; addXP(100);
+            stats.wins++; burst(meNow.x, meNow.y, '#ffd60a', 60);
+            checkAchievements(); saveGame();
+          }
           else sfx('join');
         }
       }
@@ -392,6 +623,7 @@ function connect(action, code){
           lastCoinSfx = performance.now(); sfx('coin');
         }
         if (meState.alive && performance.now() - lastPlayXP > 30000) { lastPlayXP = performance.now(); addXP(10); }
+      if (meState.mass > bestMassSeen) { bestMassSeen = meState.mass; if (bestMassSeen >= 100) checkAchievements(); }
       }
       updateHud();
     } else if (msg.type === 'error') {
@@ -445,6 +677,10 @@ addEventListener('keydown', e => {
   if (e.key.toLowerCase() === 'f') { queued.fire = true; sfx('fire'); }
   if (e.key.toLowerCase() === 'q' || e.key.toLowerCase() === 'e') { queued.special = true; sfx('special'); }
   if (e.key.toLowerCase() === 'm') { soundOn = !soundOn; updateLevelUI(); saveGame(); }
+  if ((e.key === 'Escape' || e.key.toLowerCase() === 'p') && myId && $('overlay').style.display === 'none') {
+    syncSettingsButtons();
+    $('settings').classList.toggle('show');
+  }
 });
 addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; pointer.active = false; pointer.joyId = null; });
@@ -562,14 +798,19 @@ function draw(ts){
   if (dt > 0) fps = fps * .92 + Math.min(1 / dt, 240) * .08;
   qualityTimer += dt;
   if (qualityTimer > 2) { qualityTimer = 0;
-    if (fps < 52 && quality > 0) { quality--; resize(); }
-    else if (fps > 59 && quality < 2) { quality++; resize(); }
+    if (qualityMode === 'auto') {
+      if (fps < 52 && quality > 0) { quality--; resize(); }
+      else if (fps > 59 && quality < 2) { quality++; resize(); }
+    }
     $('fps').textContent = Math.round(fps) + ' FPS · ' + ['LOW','MED','HIGH'][quality];
   }
+  if (performance.now() < hitStopUntil) return; // brief freeze-frame juice; server keeps running
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const s = interpolated();
   const theme = THEMES[s ? s.map : 'jungle'] || THEMES.jungle;
-  ctx.fillStyle = theme[2]; ctx.fillRect(0, 0, W, H);
+  const bgGrad = ctx.createRadialGradient(W/2, H/2, Math.min(W,H)*.18, W/2, H/2, Math.max(W,H)*.78);
+  bgGrad.addColorStop(0, theme[2]); bgGrad.addColorStop(1, 'rgba(5,2,18,1)');
+  ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
   if (!s) return;
   const me = s.entities.find(e => e.id === myId);
   const camX = me ? me.x : 0, camY = me ? me.y : 0;
@@ -577,7 +818,7 @@ function draw(ts){
     (me ? Math.max(.78, Math.min(1.08, Math.pow(25 / (radiusOf(me) + 8), .16))) : 1);
   const sx = x => W / 2 + (x - camX) * zoom, sy = y => H / 2 + (y - camY) * zoom;
   const grad = ctx.createRadialGradient(sx(0), sy(0), 80, sx(0), sy(0), s.arenaR * zoom);
-  grad.addColorStop(0, theme[0]); grad.addColorStop(1, theme[1]);
+  grad.addColorStop(0, theme[0]); grad.addColorStop(.55, theme[0]); grad.addColorStop(1, theme[1]);
   ctx.beginPath(); ctx.arc(sx(0), sy(0), s.arenaR * zoom, 0, 6.29); ctx.fillStyle = grad; ctx.fill();
   ctx.save(); ctx.clip();
   ctx.fillStyle = 'rgba(0,0,0,.12)';
@@ -647,12 +888,52 @@ function draw(ts){
     ctx.strokeStyle = '#c77dff'; ctx.lineWidth = 6 * zoom; ctx.stroke(); ctx.globalAlpha = 1;
   }
   ctx.restore();
+  const glowPulse = .72 + Math.sin(performance.now() / 310) * .28;
+  ctx.beginPath(); ctx.arc(sx(0), sy(0), s.arenaR * zoom, 0, 6.29);
+  ctx.strokeStyle = '#ff3355'; ctx.globalAlpha = .34 * glowPulse; ctx.lineWidth = 24;
+  ctx.shadowColor = '#ff3355'; ctx.shadowBlur = quality === 2 ? 28 : 0; ctx.stroke();
+  ctx.globalAlpha = 1; ctx.shadowBlur = 0;
   ctx.beginPath(); ctx.arc(sx(0), sy(0), s.arenaR * zoom, 0, 6.29);
   ctx.strokeStyle = '#ff3355'; ctx.lineWidth = 8; ctx.stroke();
+  ctx.beginPath(); ctx.arc(sx(0), sy(0), (s.arenaR - 9) * zoom, 0, 6.29);
+  ctx.strokeStyle = 'rgba(255,255,255,' + (.5 + .3 * glowPulse) + ')'; ctx.lineWidth = 3; ctx.stroke();
   const ents = s.entities.filter(e => e.alive).sort((a, b) => a.mass - b.mass);
   let leader = null;
   for (const e of ents) if (!leader || score(e) > score(leader)) leader = e;
   for (const e of ents) drawEntity(e, sx, sy, zoom, e === leader);
+  if (hintUntil > performance.now() && me && me.alive) {
+    let foe = null, foeD = 1e12;
+    for (const e of s.entities) if (e.id !== myId && e.alive) {
+      const dd = (e.x - me.x) ** 2 + (e.y - me.y) ** 2;
+      if (dd < foeD) { foeD = dd; foe = e; }
+    }
+    if (foe) {
+      const ha = Math.atan2(foe.y - me.y, foe.x - me.x);
+      const hp = 1 + Math.sin(performance.now() / 140) * .22;
+      const hx = sx(me.x) + Math.cos(ha) * (radiusOf(me) * zoom + 34 * hp);
+      const hy = sy(me.y) + Math.sin(ha) * (radiusOf(me) * zoom + 34 * hp);
+      ctx.save(); ctx.translate(hx, hy); ctx.rotate(ha); ctx.scale(hp, hp);
+      ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(-12, -13); ctx.lineTo(-5, 0); ctx.lineTo(-12, 13); ctx.closePath();
+      ctx.fillStyle = '#ffd60a'; ctx.strokeStyle = 'rgba(90,50,0,.85)'; ctx.lineWidth = 3; ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  tauntBubbles = tauntBubbles.filter(b => b.until > performance.now());
+  for (const b of tauntBubbles) {
+    ctx.font = '900 14px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(b.text).width + 22, bx = sx(b.x), by = sy(b.y) - 64;
+    ctx.fillStyle = 'rgba(255,255,255,.96)';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(bx - tw / 2, by - 14, tw, 28, 13); else ctx.rect(bx - tw / 2, by - 14, tw, 28);
+    ctx.fill();
+    ctx.beginPath(); ctx.moveTo(bx - 7, by + 13); ctx.lineTo(bx + 7, by + 13); ctx.lineTo(bx, by + 23); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#222'; ctx.fillText(b.text, bx, by + 1);
+  }
+  if (quality >= 1) {
+    const vg = ctx.createRadialGradient(W/2, H/2, Math.min(W,H)*.42, W/2, H/2, Math.max(W,H)*.75);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(8,2,24,.4)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  }
   // Minimap
   const size = 104, mx0 = 14, my0 = H - size - 54;
   ctx.beginPath(); ctx.arc(mx0 + size / 2, my0 + size / 2, size / 2, 0, 6.29);
@@ -667,7 +948,9 @@ function draw(ts){
 function drawEntity(e, sx, sy, zoom, isLeader){
   const x = sx(e.x), y = sy(e.y), r = radiusOf(e) * zoom;
   const c = skinColors(e.skin);
-  ctx.beginPath(); ctx.ellipse(x, y + r * .85, r * .9, r * .28, 0, 0, 6.29);
+  ctx.beginPath(); ctx.ellipse(x + 3, y + r * .92, r * 1.02, r * .34, 0, 0, 6.29);
+  ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x, y + r * .85, r * .88, r * .27, 0, 0, 6.29);
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fill();
   if (e.team !== -1 && state.mode === 'teams') {
     ctx.beginPath(); ctx.arc(x, y, r + 8, 0, 6.29);
@@ -692,13 +975,16 @@ function drawEntity(e, sx, sy, zoom, isLeader){
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(-r * 1.02, -r * .88, r * 2.04, r * 1.76, r * .34);
     else ctx.rect(-r * 1.02, -r * .88, r * 2.04, r * 1.76);
-    ctx.fill(); ctx.lineWidth = e.id === myId ? 5 : 3; ctx.strokeStyle = e.id === myId ? '#fff' : 'rgba(0,0,0,.4)'; ctx.stroke();
+    ctx.fill();
+    ctx.lineWidth = e.id === myId ? 7 : 5; ctx.strokeStyle = 'rgba(24,10,36,.62)'; ctx.stroke();
+    ctx.lineWidth = e.id === myId ? 3.5 : 2; ctx.strokeStyle = e.id === myId ? '#fff' : 'rgba(255,255,255,.55)'; ctx.stroke();
     ctx.fillStyle = '#4cc9f0'; ctx.fillRect(r * .28, -r * .58, r * .52, r * 1.16);
   } else {
     const g = ctx.createRadialGradient(-r * .35, -r * .4, r * .12, 0, 0, r);
     g.addColorStop(0, '#fff'); g.addColorStop(.32, e.infected ? '#57cc04' : c[0]); g.addColorStop(1, c[1]);
     ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.29); ctx.fillStyle = g; ctx.fill();
-    ctx.lineWidth = e.id === myId ? 5 : 3; ctx.strokeStyle = e.id === myId ? '#fff' : 'rgba(0,0,0,.35)'; ctx.stroke();
+    ctx.lineWidth = e.id === myId ? 7 : 5; ctx.strokeStyle = 'rgba(24,10,36,.62)'; ctx.stroke();
+    ctx.lineWidth = e.id === myId ? 3.5 : 2; ctx.strokeStyle = e.id === myId ? '#fff' : 'rgba(255,255,255,.55)'; ctx.stroke();
   }
   drawPattern(e, r);
   if (e.weapon !== 'hammer') {
